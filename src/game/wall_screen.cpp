@@ -91,7 +91,7 @@ void Game::renderWall() {
         drawRectRGB(canvas, fx - 1, fy - 1, fx + fw, fy + fh, HUD_DIM);
         drawText(canvas, fx, fy + fh + 4, fmt("PHOTOGRAPH %d   %d OF %d", wall.photos[wall.pick], wall.pick + 1, n).c_str(), HUD_AMBER);
         drawText(canvas, fx, fy + fh + 13, trunc(wall.caption, 37).c_str(), HUD_GREEN);
-        drawTextCentered(canvas, UW / 2, UH - 10, "LEFT/RIGHT BROWSE  ENTER HANG  ESC BACK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "LEFT/RIGHT BROWSE  ENTER HANG  ESC BACK", HUD_DIM);
         return;
     }
     drawText(canvas, 6, 4, "PHOTOGRAPHS", HUD_AMBER);
@@ -116,7 +116,7 @@ void Game::renderWall() {
         for (const ShipPrint& sp : prints.shown) if (sp.frame == wall.sel && sp.number == num && !sp.caption.empty()) line += "  " + sp.caption;
     }
     drawText(canvas, 6, GRID_Y + WALL_ROWS * (CELL_H + CELL_GAP) + 1, trunc(line, 51).c_str(), num >= 0 ? HUD_GREEN : HUD_DIM);
-    drawTextCentered(canvas, UW / 2, UH - 10, "ENTER HANG  BACKSPACE TAKE DOWN  ESC CLOSE", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 10, "ENTER HANG  BACKSPACE TAKE DOWN  ESC CLOSE", HUD_DIM);
 }
 
 // U-04: the wall's commands (the controller's first page), its level's

@@ -138,5 +138,5 @@ void Game::renderAlmanac() {
     if (almanacScroll > 0) drawText(canvas, UW - x0 - 10, y0 - 8, "\x02", HUD_DIM);
     if (almanacScroll + ALMANAC_ROWS < n) drawText(canvas, UW - x0 - 10, y0 + ALMANAC_ROWS * 9, "\x03", HUD_DIM);
     const char* foot = settings.clockMode == 1 ? "REAL-TIME CLOCK: NO RUN  ESC CLOSE" : "UP/DOWN SELECT  ENTER RUN  ESC CLOSE";
-    drawTextCentered(canvas, UW / 2, bottom - 9, foot, HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 9, foot, HUD_DIM);
 }

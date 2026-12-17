@@ -258,7 +258,7 @@ void Game::renderPlayerScreen() {
         drawTextCentered(canvas, UW / 2, 80, "NOTHING TO PLAY YET", HUD_GREEN);
         drawTextCentered(canvas, UW / 2, 92, "MUSIC TAKEN FROM RUINS,", HUD_DIM);
         drawTextCentered(canvas, UW / 2, 101, "OR CAUGHT BY RADAR, PLAYS HERE", HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH - 10, "ESC CLOSE", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "ESC CLOSE", HUD_DIM);
         return;
     }
     if (player.level == 0) {
@@ -281,7 +281,7 @@ void Game::renderPlayerScreen() {
             if (playing) row = trunc(row, 30) + "   PLAYING";
             drawText(canvas, 16, y + 9, trunc(row, 50).c_str(), playing ? HUD_AMBER : HUD_DIM);
         }
-        drawTextCentered(canvas, UW / 2, UH - 10, player.playing >= 0 ? "ENTER OPEN  SPACE PAUSE  BACKSPACE STOP  ESC CLOSE" : "UP/DOWN  ENTER OPENS A WORLD  ESC CLOSE", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, player.playing >= 0 ? "ENTER OPEN  SPACE PAUSE  BACKSPACE STOP  ESC CLOSE" : "UP/DOWN  ENTER OPENS A WORLD  ESC CLOSE", HUD_DIM);
         return;
     }
     int first, end; playerWorldRange(player.worldSel, first, end);
@@ -313,7 +313,7 @@ void Game::renderPlayerScreen() {
     const std::string where = (s.heard ? std::string("CAUGHT BY RADAR") : (s.medium >= 0 && s.medium < RM_COUNT ? std::string(RECORD_MEDIUM_HUD[s.medium]) : std::string())) +
                               fmt(" - YEAR %d", s.year);
     drawText(canvas, 6, UH - 20, trunc(where, 52).c_str(), HUD_DIM);
-    drawTextCentered(canvas, UW / 2, UH - 10, "ENTER PLAY  SPACE PAUSE  BACKSPACE STOP  ESC BACK", HUD_DIM);   // 53 characters fill the screen
+    drawKeysCentered(canvas, UW / 2, UH - 10, "ENTER PLAY  SPACE PAUSE  BACKSPACE STOP  ESC BACK", HUD_DIM);   // 53 characters fill the screen
 }
 
 // U-04: the player's commands (the controller's first page), its level's

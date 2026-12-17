@@ -38,6 +38,8 @@ their keys are in `rules-game.md`.
 - A line holds its frame: the data sheet's 50 characters (a part that does not fit carried under its label), the status line's 53 [B-496], [B-499]
 - An unnamed world is told apart by its place (its star's sector and its body, as the microscope's lists say it), never by a name [B-497]
 - A moon is a planet's: a planet of the second sun is a world on every screen and in its sheet's words (`bodyIsMoon`) [B-498]
+- A key in a hint line or a prompt is drawn in `HUD_KEY` (`drawKeys`): parts two spaces apart, each part's first word, a prompt's after its dash [R-455]
+- A status line keeps one colour. Help is pages of a key and what it does, each held in the frame by a `static_assert` [R-455]
 
 [B-496]: log/7-1.5.0.md
 [B-497]: log/7-1.5.0.md
@@ -53,3 +55,4 @@ their keys are in `rules-game.md`.
 [B-432]: log/6-1.4.0.md
 [I-01]: log/7-1.5.0.md
 [R-446]: log/7-1.5.0.md
+[R-455]: log/8-1.5.1.md

@@ -536,8 +536,8 @@ void Game::renderTree() {
             if (!more.empty()) drawText(canvas, 6, y, fitText(more, UW - 12).c_str(), HUD_AMBER);
         }
     } else drawTextCentered(canvas, UW / 2, UH / 2, "NOTHING ON THIS TREE YET", HUD_DIM);
-    drawTextCentered(canvas, UW / 2, UH - 21, np > 1 ? "<- -> TREE  UP DOWN LEAF  ENTER TARGET STAR" : "UP DOWN LEAF  ENTER TARGET ITS STAR", HUD_DIM);
-    drawTextCentered(canvas, UW / 2, UH - 12, worldPage ? "TAB SEQUENCER  BKSP STRAIN OFF  A PUT ONE BACK" : "TAB SEQUENCER", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 21, np > 1 ? "<-/-> TREE  UP/DOWN LEAF  ENTER TARGET STAR" : "UP/DOWN LEAF  ENTER TARGET ITS STAR", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 12, worldPage ? "TAB SEQUENCER  BKSP STRAIN OFF  A PUT ONE BACK" : "TAB SEQUENCER", HUD_DIM);
     if (tree.picking) {   // A's chooser: the world's lines taken off its tree
         const int all = (int)tree.pickKeys.size(), rowsN = std::min(10, all), x0 = 30, y0 = 44;
         drawPanel(canvas, x0 - 6, y0 - 14, UW - x0 + 6, y0 + rowsN * 9 + 14, rgb(8, 14, 9), 235, treeColour(0.6f));
@@ -549,7 +549,7 @@ void Game::renderTree() {
             if (sel) drawText(canvas, x0, y0 + i * 9, ">", treeColour());
             drawText(canvas, x0 + 8, y0 + i * 9, fitText(treeLineWords(tree.pickKeys[k]), UW - 2 * x0 - 8).c_str(), sel ? HUD_WHITE : lineColour());
         }
-        drawText(canvas, x0, y0 + rowsN * 9 + 3, "ENTER PUT BACK  ESC LEAVE", HUD_DIM);
+        drawKeys(canvas, x0, y0 + rowsN * 9 + 3, "ENTER PUT BACK  ESC LEAVE", HUD_DIM);
     }
 }
 

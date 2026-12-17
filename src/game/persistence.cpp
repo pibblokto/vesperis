@@ -124,7 +124,7 @@ void Game::renderSlots() {
         drawText(canvas, 30, y, (label + "  " + sum).c_str(), sel ? HUD_WHITE : (slotSummaries[i].empty() ? HUD_DIM : HUD_GREEN));
         if (sel) drawText(canvas, 22, y, ">", HUD_AMBER);
     }
-    drawTextCentered(canvas, UW / 2, bottom - 12, slotLoadMode ? "ENTER LOAD  ESC BACK" : "ENTER SAVE  ESC BACK", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 12, slotLoadMode ? "ENTER LOAD  ESC BACK" : "ENTER SAVE  ESC BACK", HUD_DIM);
 }
 
 bool Game::save(const std::string& path) {

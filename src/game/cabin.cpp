@@ -552,7 +552,7 @@ void Game::renderCabinHUD() {
     const CabinDevice& d = cabinDevices().row[cabin.facing];
     const char* now = d.hudNow ? d.hudNow(*this) : nullptr;
     const RGB& c = d.col;
-    drawTextCentered(canvas, UW / 2, UH / 2 + 12, now ? now : d.hud, d.bank == BANK_LIGHT ? HUD_AMBER : rgb((int)(c.r * 255), (int)(c.g * 255), (int)(c.b * 255)));
+    drawKeysCentered(canvas, UW / 2, UH / 2 + 12, now ? now : d.hud, d.bank == BANK_LIGHT ? HUD_AMBER : rgb((int)(c.r * 255), (int)(c.g * 255), (int)(c.b * 255)));
 }
 
 // ---------------------------------------------------------------------------
@@ -676,7 +676,7 @@ void Game::renderShipScreen() {
         st += ship.localTarget >= 0 ? fmt("LOCAL %s", trunc(upper(bodyNameOf(ship.localTarget)), 14).c_str()) : "NO LOCAL TARGET";
         drawText(canvas, 34, bottom - 22, st.c_str(), HUD_CYAN);
     }
-    drawTextCentered(canvas, UW / 2, bottom - 10, "LEFT/RIGHT PAGE  UP/DOWN  ENTER  E/ESC LEAVE", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 10, "LEFT/RIGHT PAGE  UP/DOWN  ENTER  E/ESC LEAVE", HUD_DIM);
 }
 
 // ---------------------------------------------------------------------------

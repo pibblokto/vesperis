@@ -403,7 +403,7 @@ void Game::renderPad() {
         const bool digits = P.keyboard && P.kbFor == 1;
         const int y0 = digits ? 4 : UH - 94;   // the aim keeps the crosshair and its jump line clear: the keyboard at the top
         drawPanel(canvas, 8, y0, UW - 8, y0 + 90, rgb(0, 0, 0), 225);
-        drawTextCentered(canvas, UW / 2, y0 + 3, digits ? "DIGITS: LIGHT YEARS  START JUMPS  B CLOSES" : padMenuOf(*this).typing, HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, y0 + 3, digits ? "DIGITS: LIGHT YEARS  START JUMPS  B CLOSES" : padMenuOf(*this).typing, HUD_DIM);
         renderPadKeyboard(20, y0 + 12, false);
         return;
     }
@@ -428,7 +428,7 @@ void Game::renderPad() {
     drawLineRGB(canvas, x0 + 4, legendY - 4, x1 - 4, legendY - 4, rgb(40, 60, 48));
     if (P.page == 2) {
         renderPadKeyboard(x0 + 8, y0 + 18, true);
-        drawTextCentered(canvas, UW / 2, y0 + 18 + 7 * 11 + 4, "A PRESSES  SHIFT CTRL ALT: WITH NEXT KEY", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, y0 + 18 + 7 * 11 + 4, "A PRESSES  SHIFT, CTRL, ALT: WITH NEXT KEY", HUD_DIM);
         return;
     }
     const std::vector<PadItem> items = padItems(P.page);
@@ -571,6 +571,6 @@ void Game::renderPadScreen() {
         drawText(canvas, x + (row < 8 ? 62 : (row < PR_BUTTONS ? 70 : 84)), y, trunc(v, row < 8 ? 12 : (row < PR_BUTTONS ? 13 : 32)).c_str(), capturing ? HUD_AMBER : (sel ? HUD_WHITE : HUD_DIM));
     }
     const std::string foot = P.capture >= 0 ? "ESC OR WAIT: NOTHING CHANGES" : (realTime < P.noteUntil ? P.note : "ENTER SETS  \x04\x05 CHANGE  TAB KEYBOARD  ESC SAVES");
-    drawTextCentered(canvas, UW / 2, bottom - 19, foot.c_str(), realTime < P.noteUntil && P.capture < 0 ? HUD_AMBER : HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 19, foot.c_str(), realTime < P.noteUntil && P.capture < 0 ? HUD_AMBER : HUD_DIM);
     drawTextCentered(canvas, UW / 2, bottom - 10, "SAVED TO VESPERIS_PAD.TXT, A SET PER CONTROLLER", HUD_DIM);
 }

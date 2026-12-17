@@ -493,6 +493,17 @@ below; M5-06's 25 s time-lapse at x600 went with it, the almanac's free row runs
 load, `H`/`F1` help, `Esc` menu, `P`/`F12` screenshot, `Ctrl+K`/`F10` scanlines, `Ctrl+F`/`Alt+Enter`/`F11` fullscreen. Movement
 keys are ignored while `Ctrl` is held.
 
+Help (`HELP`, menus.cpp, R-455): nine pages of two columns, a key and what it does (`HELP_PAGES`): aboard, flight, on foot, on foot's
+tools, buggy and drone, the laboratory (with the catalogue in the guide), the keys that work anywhere (each F key named beside its
+letter twin), the controller and the controller in play. Help opens on the page of where the explorer is (aboard, or the flight's in the
+cockpit view; on foot; in a vehicle). Space, Right or Page Down turn to the next page, Left or Page Up back, any other key closes it. A
+`static_assert` holds every page inside the frame (14 rows, a key of 14 letters, what it does in 35). The credits are `helpPage` -1.
+
+Keys in hints (R-455): a hint line ("ENTER OPEN  TAB PAGE  ESC BACK") is drawn by `drawKeys` (ui.cpp): its parts are two spaces apart,
+and a part's first word, when it names a key, is drawn in `HUD_KEY` (a pale white in the green and amber schemes, amber in the white
+one) with the keys joined to it (`/`, `+`, `AND`, `OR`, a comma, `PAGE UP`); a colon ends the keys. A prompt with a dash (`MICROSCOPE - E
+TO LOOK AT VIALS`, `BUGGY HERE - E`) has its keys after the dash. Status messages keep one colour.
+
 Key bindings (N5-05): the settings' last item, `CONTROLS` (`KEY BINDINGS` until R-418), opens the `KEYS` state on its keyboard's page
 (on the controller's while a controller is in use; `Tab` between them; the commands' `CONTROLLER SETUP` opens it from anywhere and `Esc`
 goes back there): 28 actions in two columns (R-403: `E` is `USE / VEHICLE`, `F` `FIELD AMP. / DRONE`; C-07: `B` `BUGGY / SIGNAL RADAR`;
@@ -565,7 +576,7 @@ herd or flock within 1.5 km), the old road underfoot (C-09: `OLD ROAD NE-SW`, th
 entry in the log), the rangefinder (O1: `AHEAD 8.4 KM 33 MIN`, the time at a walk, a drive or a flight at 80 m/s as the explorer goes;
 `WATER` when the crosshair rests on water; nothing on the sky) with the mark the crosshair rests on under it (R-408), `SWIMMING` or
 `DIVING`, the jetpack's height and climb, `AUTOWALK 3` and the vision mode. In the buggy (N4-06) and the drone (R-403) the picture is the
-nose camera's (`SurfaceView::cameraFeed`) and the HUD is its frame: the inner brackets, a blinking `REC`, the name and the coordinates,
+nose camera's (`SurfaceView::cameraFeed`; R-457: the settings' `CAMERA EFFECT` softens it or turns it off) and the HUD is its frame: the inner brackets, a blinking `REC`, the name and the coordinates,
 the scanner's lines under the REC, the compass, a pan gauge under it showing the +-70 deg range, a crosshair, the speed in double-size
 digits (`KM/H BACK` in reverse) and the turn bar under the picture (`STEER`, `TURN`: the marker moves right when turning right); no epoch,
 no stamina; R-414 took `CAM 01 NOSE`/`CAM 02 DRONE`, the pan and tilt numbers, the trip, the gear, the height and the climb, the heading,
@@ -889,6 +900,7 @@ Star map (`STAR_MAP`), two pages turned with `Tab` (G-05; the map opens on the p
 flight, where `Tab` is refused with `IN FLIGHT THE MAP SHOWS THE GALAXY`). **The neighbourhood** (titled
 `THE NEIGHBOURHOOD  1419 STARS IN 10 LY  ZOOM 1.0X`, the keys `WHEEL ZOOM  C/X/0 CLASS  ENTER TARGET  TAB GALAXY`): the 10 LY
 around the ship, turned with the mouse or arrows, zoomed with the wheel or `+`/`-`; rings at 2, 5 and 10 LY on the galactic plane;
+a line from each star to the plane and a short mark where it meets it, green above the plane and rust below (R-456);
 stars coloured by class and dimmed with depth; visited stars boxed, the current star crossed, the remote target framed, the home
 star a diamond (R-407: a legend beside the class filter says so, an unnamed visited star carries the name of a world the explorer
 named there in brackets and its card lists them: `YOUR WORLDS THERE: XOHORT`); the class filter cycles with `C` (forward) and `X`
@@ -980,7 +992,8 @@ ignored, values clamped on load; a version-1 file (from before B-310) keeps its 
 4, the fine mush, smooth shading) and is saved as version 2. `Game::applySettings` pushes them into the projections (`spaceR.proj`,
 `SurfaceView::setFov` rebuilds the direction table), the mouse factors, and `AudioState::master`. The Settings screen (menu item 4,
 state `SETTINGS`) edits them with up/down and left/right (Enter also advances); Esc or BACK saves the file. `Ctrl+K`/`F10` toggles
-scanlines directly and saves. A window-size change sets `Game::wantsWindowScale`, which the platform layer applies with
+scanlines directly and saves. R-457: `camera_effect` 0 full, 1 soft, 2 off (`CAMERA EFFECT`, after `BLOOM`): the buggy's and the
+drone's nose camera, full by default. A window-size change sets `Game::wantsWindowScale`, which the platform layer applies with
 `platformSetWindowSize` (ignored in fullscreen). The `Game` constructor touches no files: `loadFromDisk()` reads the settings and the
 save (the window build calls it; tests set `settingsPath`/`savePath` under `shots/`). R-419: `auto_profile` 0-5, the auto-explore
 profile chosen last. R-420: `auto_music` 0/1 (auto-explore's tape on), `auto_track` (the track in the deck), `auto_track_at` (the second
@@ -1114,8 +1127,7 @@ nothing, and none is made with nothing to keep), and goes back where the screen 
 
 A new controller is announced once where the status shows (`CONTROLLER: <NAME> - Y OPENS THE COMMANDS`; read raw: `<NAME>: NOT
 RECOGNISED - SETTINGS > CONTROLS SETS ITS BUTTONS`). The title reads `A: CONTINUE      Y: NEW EXPEDITION, HELP, QUIT` while a
-controller is in use. The help's third page lists the buttons by context (Space goes through the ship's page, the surface's and the
-controller's). Harness: `vesperis_test input` (08).
+controller is in use. Help's last two pages list the buttons, and their contexts in play. Harness: `vesperis_test input` (08).
 
 ## Photo tools (M6-05)
 
@@ -1167,7 +1179,7 @@ begins. `docs/iteration-3/plans/requests/R-420-auto-explores-tape.md`.
 
 ## Title, attract mode and credits (M6-06)
 
-`C` on the title opens the credits (help page 2). After 20 s without a key or mouse motion the title camera leaves the parked ship and
+`C` on the title opens the credits (help's credits page). After 20 s without a key or mouse motion the title camera leaves the parked ship and
 tours the current system, fourteen seconds per body in order, circling at four radii (rings included), with the body in palette bank 2;
 any input returns to the parked view.
 

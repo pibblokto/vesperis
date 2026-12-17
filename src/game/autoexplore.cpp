@@ -199,11 +199,11 @@ void Game::renderAutoScreen() {
         if (sel) drawText(canvas, 11, y, ">", HUD_AMBER);
     }
     if (!tape.tracks.empty()) {   // R-420: the tape
-        drawTextCentered(canvas, UW / 2, bottom - 30, padInUse() ? "A BEGINS  B BACK" : "ENTER BEGINS  ESC BACK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, bottom - 30, padInUse() ? "A BEGINS  B BACK" : "ENTER BEGINS  ESC BACK", HUD_DIM);
         drawTextCentered(canvas, UW / 2, bottom - 20, padInUse() ? "THEN SELECT STARTS AND STOPS MUSIC" : "THEN M STARTS AND STOPS MUSIC", HUD_DIM);
         drawTextCentered(canvas, UW / 2, bottom - 10, padInUse() ? "AND ANY OTHER BUTTON ENDS AUTO-EXPLORE" : "AND ANY OTHER KEY ENDS AUTO-EXPLORE", HUD_DIM);
         return;
     }
-    drawTextCentered(canvas, UW / 2, bottom - 20, padInUse() ? "A BEGINS  B BACK" : "ENTER BEGINS  ESC BACK", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 20, padInUse() ? "A BEGINS  B BACK" : "ENTER BEGINS  ESC BACK", HUD_DIM);
     drawTextCentered(canvas, UW / 2, bottom - 10, padInUse() ? "THEN ANY BUTTON ENDS AUTO-EXPLORE" : "THEN ANY KEY ENDS AUTO-EXPLORE", HUD_DIM);
 }

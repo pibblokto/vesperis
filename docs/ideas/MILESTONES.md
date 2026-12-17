@@ -55,6 +55,11 @@ Added 2026-11-23 on the user's word: J-16, the known issues 1.5.0 found and left
 B-474 to B-507; KI-502's cap and KI-503 proposed closed, the user's word; the chemotroph's sources riding generation 18). Before the
 release, the Windows builds' `<cstdlib>` in fourteen files. Every row is done.
 
+**1.5.1, a player's notes (its pull request opened 2026-12-17), generation 18 unchanged:** GitHub issue #11 on the branch
+`release/v1.5.1` (from main 9943054), no series: R-455 (keys in their own colour, help on nine pages naming the F keys), R-456 (the star
+map's lines to the plane), R-457 (the nose camera's setting), B-508 (cells drawn to light or food jittered) and B-509 (long sheets on
+pages). Merging, the tag and the release wait for the user's word.
+
 **Left for later:** the V series (the surface picture, parked), S-07, W-05, the L and K series (C-11, skipped under KI-347 in 1.1.0,
 done in 1.3.0 on 2026-10-10: the iteration's twenty are done, and C-17 added after them); W-02 comes into 1.4.0 as Q-02's great tides.
 Two additions of the user's are in `IDEAS-ruins-shards-signals.md` section 5 (ruins with a

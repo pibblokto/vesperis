@@ -315,7 +315,7 @@ void Game::renderSectorMap() {
     const int tx = ox + MW + 6;
     drawText(canvas, tx, oy, "SECTOR MAP", HUD_AMBER);
     drawText(canvas, tx, oy + 9, fmt("%.0f KM WIDE", 2 * hw / 1000).c_str(), HUD_GREEN);
-    drawText(canvas, tx, oy + 18, "+/- ZOOM N CLOSE", HUD_DIM);
+    drawKeys(canvas, tx, oy + 18, "+/- ZOOM  N CLOSE", HUD_DIM);
     {   // the cursor: its way and distance from the explorer, its place, the mark or the waypoint under it
         const double cd = std::hypot(mapCurX - px, mapCurZ - pz);
         double clat, clon; surf.site.latLonAt(mapCurX, mapCurZ, clat, clon);
@@ -326,12 +326,12 @@ void Game::renderSectorMap() {
         drawText(canvas, tx, oy + 58, fmt("S %s", sectorName(la, lo).c_str()).c_str(), HUD_CYAN);
         if (onMark >= 0) {
             drawText(canvas, tx, oy + 67, trunc(markLabel(onMark), 17).c_str(), guide.marks[onMark].lent ? HUD_CYAN : HUD_AMBER);
-            drawText(canvas, tx, oy + 76, onMark == guide.shownMark ? "SHIFT+ENTER HIDES" : "SHIFT+ENTER SHOWS", HUD_DIM);   // over the view
+            drawKeys(canvas, tx, oy + 76, onMark == guide.shownMark ? "SHIFT+ENTER HIDES" : "SHIFT+ENTER SHOWS", HUD_DIM);   // over the view
         }
         else if (surf.hasWaypoint && std::hypot(surf.wpX - mapCurX, surf.wpZ - mapCurZ) < 5 * mpp) drawText(canvas, tx, oy + 67, "WAYPOINT", HUD_WHITE);
     }
     {   // the scanner
-        if (scanMode < 0) drawText(canvas, tx, oy + 89, "R SCANNER OFF", HUD_DIM);
+        if (scanMode < 0) drawKeys(canvas, tx, oy + 89, "R SCANNER OFF", HUD_DIM);
         else {
             drawText(canvas, tx, oy + 89, fmt("SCAN %s", SCAN_MODE_NAMES[scanMode]).c_str(), HUD_CYAN);   // the scanner's own names
             double hx, hz; const SurfaceView::ScanEcho* e = scanModeHere(scanMode) && surf.scanned ? scanNearest(hx, hz) : nullptr;
@@ -353,5 +353,5 @@ void Game::renderSectorMap() {
         drawText(canvas, tx, oy + 153, (f.tArrive <= t ? "ENDS " + countdownString(f.tClear - t) : "IN " + countdownString(f.tArrive - t)).c_str(), c);
         break;
     }
-    drawText(canvas, ox, oy + MH + 4, "ENTER MARK  DEL REMOVE  M WAYPOINT  TAB NEXT  C HOME", HUD_DIM);
+    drawKeys(canvas, ox, oy + MH + 4, "ENTER MARK  DEL REMOVE  M WAYPOINT  TAB NEXT  C HOME", HUD_DIM);
 }

@@ -55,7 +55,7 @@ void Game::renderSystemList() {
                 col);
         if (n + (int)k == listSel) drawText(canvas, 6, listY + r * 9, ">", HUD_AMBER);
     }
-    drawTextCentered(canvas, UW / 2, UH - 10, "UP/DOWN SELECT  ENTER APPROACH  L TARGET  ESC CLOSE", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 10, "UP/DOWN SELECT  ENTER APPROACH  L TARGET  ESC CLOSE", HUD_DIM);
 }
 
 // W-03: the forecast at the feet
@@ -145,7 +145,7 @@ void Game::renderDataSheet() {
         else { line(star, HUD_CYAN); line("            " + sys.classString(), HUD_CYAN); }
         line(fmt("            L=%.2f  R=%.0f KM", sys.star.luminosity, sys.star.radiusKm), HUD_CYAN);
         for (const std::string& ww : wrapText(upper(describeStar(sys.star)), 50)) line(ww, HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH - 10, "T ALMANAC  ANY OTHER KEY CLOSES", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "T ALMANAC  ANY OTHER KEY CLOSES", HUD_DIM);
         return;
     }
     if (bi < 0 || bi >= (int)sys.bodies.size()) { drawTextCentered(canvas, UW / 2, 90, "NO LOCAL TARGET", HUD_DIM); return; }
@@ -371,5 +371,5 @@ void Game::renderDataSheet() {
     const char* foot = dataPage == 0 ? (dataSheetPages > 1 ? "T ALMANAC  RIGHT MORE  ANY OTHER KEY CLOSES"
                                                            : (dataProbes().empty() ? "T ALMANAC  ANY OTHER KEY CLOSES" : "T ALMANAC  RIGHT PROFILES  ANY OTHER KEY CLOSES"))
                                      : "RIGHT MORE  LEFT BACK  ANY OTHER KEY CLOSES";   // a giant's probes; Q-01: the sheet's pages
-    drawTextCentered(canvas, UW / 2, UH - 10, foot, HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 10, foot, HUD_DIM);
 }

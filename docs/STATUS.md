@@ -5,10 +5,13 @@ log entry (`docs/decisions/log/`), B file or R file.
 
 ## Releases
 
+- **Being released:** 1.5.1, a player's notes (GitHub issue #11), on the branch `release/v1.5.1` from main 9943054: keys in their own
+  colour and help on nine pages that name the F keys (R-455), the star map's lines to the plane (R-456), the nose camera's
+  `CAMERA EFFECT` setting (R-457), cells drawn to light or food no longer jittering (B-508) and long sheets on pages (B-509). Each has
+  its R or B file and its entry in `docs/decisions/log/8-1.5.1.md`. `GEN_VERSION` 18 unchanged. The user's call (2026-12-17): build
+  the six zips and open the pull request; merging, the tag and publishing wait for their word.
 - **Released:** 1.5.0, "the small and the spacious", on 2026-11-23: the branch `release/v1.5.0` (from main bb0e58b) merged into main
-  by its pull request and tagged `v1.5.0`, with its six zips (`packaging/RELEASE.md`). `GEN_VERSION` 18. The next release is not
-  planned: its plan will be an `ITERATION-<version>.md` in `docs/ideas/`, and its entries start a new log file,
-  `docs/decisions/log/8-<version>.md`.
+  by its pull request and tagged `v1.5.0`, with its six zips (`packaging/RELEASE.md`). `GEN_VERSION` 18.
 - **In 1.5.0:** microbes on every landable world (Z-01 to Z-07, R-425; generation 17); the new Stardrifter (I-01 to I-04, R-426); the
   genes, the gene editor and the trees by world and by folder (Y-01 to Y-04, R-443, R-444); seeded worlds (J-01 to J-12, R-448;
   generation 18 from J-06); a culture for any world (J-13 to J-15, R-454); the known issues 1.5.0 found, fixed as B-474 to B-507 (J-16);
@@ -16,10 +19,10 @@ log entry (`docs/decisions/log/`), B file or R file.
   `<cstdlib>` in the fourteen game files that call `atoi` or `getenv` (the Windows builds failed without it). Each has its entry in
   `docs/decisions/log/7-1.5.0.md` or its B or R file. The iteration and its three ideas files moved to `docs/archive/ideas/`
   (`ITERATION-1.5.0.md`, `IDEAS-small-and-spacious.md`, `IDEAS-genes.md`, `IDEAS-seeded-worlds.md`).
-- **Next:** the user's next request; nothing is planned.
-- **The proof's base:** `build/prove/j16` (46 items, 3,808 s). Against j15: 18 of 46 the same, regress's 24 hashes among them; 28 differ,
-  each by its fix (the log's J-16 entry). The release's code adds two things after it: the ground's night light for a glowing deep line's
-  cracks (B-479: eleven items compared against j16, all the same) and the `<cstdlib>` includes (the game's objects the same).
+- **Next:** the user's word on 1.5.1's pull request; then the user's next request.
+- **The proof's base:** `build/prove/r455-base`, main 9943054 as released (46 items, 3,856 s). 1.5.1 against it: 23 of 46 the same
+  (regress's 24 hashes, the fingerprints, scenes, the sounds), 23 differing by 1.5.1's drawing changes alone, the unit 621 of 621 (the
+  log's "1.5.1's proof").
 
 ## Playing the lab
 
@@ -96,6 +99,10 @@ and `life kit` draw them.
 
 ## Open with the user
 
+- **1.5.1's calls:** the nose camera stays FULL by default (the user's "move it to the settings"; SOFT is one setting away); the star
+  map draws lines for the 120 stars nearest the middle (all 1,400 hid the map); status messages keep one colour (their first word is
+  often an article); the catalogue already is the archive of creatures the issue's comment wished for, and help now names it. The
+  comment's other idea, a people's music played only once all its instruments are held, the player called "fine as it is": not done.
 - **Frames still waiting for the user's look:** J-16's (`shots/tests/j16/`: the venusian ground under a glowing cloud line by day and
   night, a desert greened in two colours, red seeps, an ice moon's glowing cracks at night, each beside its before) and the battery's
   (`build/prove/j16/items/<item>/shots/tests/`: the data sheets, the catalogue by kin, the ruins at night, the climber and the shallows,
@@ -182,5 +189,5 @@ scratch directory) were removed at its close.
 
 ## Next free ids
 
-Bugs B-508, requests R-455, known issues KI-527. Milestone ids go by letter series in `docs/ideas/MILESTONES.md` (1.5.0 took Z, I,
+Bugs B-510, requests R-458, known issues KI-527. Milestone ids go by letter series in `docs/ideas/MILESTONES.md` (1.5.0 took Z, I,
 Y and J).

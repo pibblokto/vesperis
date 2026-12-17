@@ -218,6 +218,25 @@ void Game::renderStarMap() {
         order.push_back({d, i});
     }
     std::sort(order.begin(), order.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    // R-456: a line from a star down or up to the plane through the ship, and a mark where it meets it: green above, rust below. The 120
+    // stars nearest the middle have one (all of them, often 1,400, hid the map), and the star picked last frame and the remote target
+    std::vector<double> near;
+    for (auto& pr : order) near.push_back(length2(stars[pr.second].pos - centre));
+    double nearLimit = 1e300;
+    if (near.size() > 120) { std::nth_element(near.begin(), near.begin() + 119, near.end()); nearLimit = near[119]; }
+    for (auto& pr : order) {
+        const Star& s = stars[pr.second];
+        if (length2(s.pos - centre) > nearLimit && pr.second != mapPick && !(ship.hasRemote && s.seed == ship.remote.seed)) continue;
+        int sx, sy, fx, fy; double d, fd;
+        project(s.pos, sx, sy, d);
+        if (sx < 2 || sy < 12 || sx >= UW - 2 || sy >= UH - 14) continue;
+        project(Vec3(s.pos.x, centre.y, s.pos.z), fx, fy, fd);
+        const double k = clampd(0.55 + 0.45 * (-d / 10.0), 0.35, 1.0);
+        const bool above = s.pos.y >= centre.y;
+        const uint32_t col = above ? rgb((int)(40 * k), (int)(95 * k), (int)(70 * k)) : rgb((int)(100 * k), (int)(60 * k), (int)(45 * k));
+        drawLineRGB(canvas, sx, sy, fx, fy, col);
+        drawLineRGB(canvas, fx - 1, fy, fx + 1, fy, col);
+    }
     mapPick = -1; double pickD = 1e9;
     int64_t hx = 0, hy = 0, hz = 0; bool haveHome = !guide.home.empty() && Guide::parseStarKey(guide.home, hx, hy, hz);
     for (auto& pr : order) {
@@ -284,5 +303,5 @@ void Game::renderStarMap() {
         }
     }
     // within the frame's 53 characters; G-05: the mouse's turn left to be found, TAB in; G-06: the status over it
-    if (!drawMapStatus()) drawTextCentered(canvas, UW / 2, UH - 12, "WHEEL ZOOM  C/X/0 CLASS  ENTER TARGET  TAB GALAXY", HUD_DIM);
+    if (!drawMapStatus()) drawKeysCentered(canvas, UW / 2, UH - 12, "WHEEL ZOOM  C/X/0 CLASS  ENTER TARGET  TAB GALAXY", HUD_DIM);
 }

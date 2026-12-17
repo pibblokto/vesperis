@@ -282,6 +282,7 @@ public:
     // (its way, zoom step, place and focus, the magnification snapped to the step's), the frame's specimens made, the species under the
     // crosshair, a species' sheet and key, the status cleared
     MicroscopeState& testScope() { return scope; }
+    void testHelpPage(int page) { helpPage = page; }   // R-455: the help page shown
     bool testScopeStage(int vial) { return microscopeStage(vial); }
     void testScopeSkip(double s) { scope.t += s; }
     void testScopeView(int seeing, int step, double cx, double cy, double focus) {

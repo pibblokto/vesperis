@@ -271,7 +271,7 @@ void Game::renderTelescopeHUD() {
     if (tele.track != TELE_NONE)
         drawTextShadow(canvas, 18, UH - 34, fmt(telescopeStabilised() && tele.track == tele.frameBody ? "STABILISED ON %s" : "TRACKING %s", trunc(telescopeTargetName(tele.track), 22).c_str()).c_str(),
                 HUD_CYAN, HUD_SHADOW);
-    else if (tele.target >= 0 || tele.target == TELE_SUN) drawTextShadow(canvas, 18, UH - 34, "ENTER TRACKS", fd, HUD_SHADOW);
+    else if (tele.target >= 0 || tele.target == TELE_SUN) drawKeysShadow(canvas, 18, UH - 34, "ENTER TRACKS", fd, HUD_SHADOW);
     {   // X-01: parked at a giant, the reticle is where a probe goes
         double plat, plon;
         if (!probe.active && sys.valid && ship.mode == ShipState::PARKED && ship.parkedBody >= 0 && ship.parkedBelt < 0 && isProbeGiant(sys.bodies[ship.parkedBody].type) &&
@@ -280,7 +280,7 @@ void Game::renderTelescopeHUD() {
                     fmt("C SENDS A PROBE TO %.1f%c %s %.1f%c %s", std::fabs(plat / DEG), CH_DEGREE, plat >= 0 ? "N" : "S", std::fabs(plon / DEG), CH_DEGREE, plon >= 0 ? "E" : "W").c_str(), HUD_AMBER,
                     HUD_SHADOW);
     }
-    drawTextShadow(canvas, 18, UH - 26, "+/- ZOOM  N NAMES  P PHOTO  Z / ESC STOWS", fd, HUD_SHADOW);
+    drawKeysShadow(canvas, 18, UH - 26, "+/- ZOOM  N NAMES  P PHOTO  Z / ESC STOWS", fd, HUD_SHADOW);
 }
 
 // the body's ground under the view's centre (W-06's reticle), false when the ray misses

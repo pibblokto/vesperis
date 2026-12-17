@@ -873,7 +873,34 @@ void unitAuto(const Check& check) {
 // keyboard), `padContext`'s contexts, the names the harness printed (modes_game.cpp's `auto`); U-02: the update switch's cases that
 // moved the ship after their screen's update; U-04: the controller's general page (pad.cpp), each line where its hand lists put it.
 // U-06: then every row of the table, as many as there are: its name, update and picture, a way in, its commands
+// R-455: the letters of a line of keys that are keys, each run of them apart ("ENTER|TAB|ESC")
+static std::string keysOfLine(const std::string& s) {
+    const std::vector<char> k = keyLetters(s);
+    std::string out;
+    for (size_t i = 0; i < s.size(); i++) {
+        if (k[i] && (i == 0 || !k[i - 1]) && !out.empty()) out += '|';
+        if (k[i]) out += s[i];
+    }
+    return out;
+}
+
 void unitStates(const Check& check) {
+    {   // R-455: the keys of a hint line are drawn in the key colour: each part's first word when it names a key, joined keys with it, the
+        // keys after a prompt's dash; not an article, a word after a key, a typed minus's dash or the words before a prompt's dash
+        static const char* const CASES[][2] = {
+            {"ENTER OPEN  TAB PAGE  ESC BACK", "ENTER|TAB|ESC"}, {"UP/DOWN SELECT  LEFT/RIGHT CHANGE", "UP/DOWN|LEFT/RIGHT"},
+            {"1-9 AND 0 PLAY  ESC", "1-9|0|ESC"}, {"ENTER: CONTINUE      N: NEW EXPEDITION", "ENTER|N"},
+            {"MICROSCOPE - E TO LOOK AT VIALS", "E"}, {"A SIGNAL LOCKED - ENTER APPROACHES IT", "ENTER"},
+            {"TYPE WARMTH  ENTER SET  ESC KEEP 20 C", "ENTER|ESC"}, {"LETTERS, DIGITS, SPACE, -   ENTER OK", "LETTERS|DIGITS|SPACE|-|ENTER"},
+            {"+/- GAIN  B / ESC LEAVE", "+/-|B|ESC"}, {"PAGE UP HIGHER  C HOME", "PAGE|UP|C"}, {"<-/-> LETTER  UP/DOWN CHANGE", "<-/->|UP/DOWN"},
+            {"A STRIPED HOPPER - SHIFT+N", "SHIFT+N"}, {"PAGE 1/2  TAB MORE", "TAB"}, {"THEN M STARTS AND STOPS MUSIC", ""}};
+        int bad = 0; std::string why;
+        for (const auto& c : CASES) {
+            const std::string got = keysOfLine(c[0]);
+            if (got != c[1]) { bad++; if (why.size() < 120) why += fmt(" '%s' gave '%s';", c[0], got.c_str()); }
+        }
+        check("the keys of a hint line are the parts' keys (R-455)", bad == 0, fmt("%d lines, %d not as written%s", (int)(sizeof(CASES) / sizeof(CASES[0])), bad, why.c_str()));
+    }
     using S = GameState;
     auto in = [](S s, std::initializer_list<S> l) { return std::find(l.begin(), l.end(), s) != l.end(); };
     static const char* const NAMES[29] = {"TITLE", "SPACE", "LANDING_MAP", "DESCENT", "SURFACE", "ASCENT", "HELP", "MENU", "SYSTEM_LIST", "DATA",

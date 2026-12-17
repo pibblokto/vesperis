@@ -69,7 +69,7 @@ void Game::renderIncubatorPick() {
         if (i == incub.pickSel) drawText(canvas, x0 + 6, y, ">", incColour());
         drawText(canvas, x0 + 14, y, fitText(incub.pickLines[i], x1 - x0 - 22).c_str(), i == incub.pickSel ? HUD_WHITE : HUD_GREEN);
     }
-    drawTextCentered(canvas, (x0 + x1) / 2, y0 + h - 11, "ENTER CHOOSE  ESC BACK", HUD_DIM);
+    drawKeysCentered(canvas, (x0 + x1) / 2, y0 + h - 11, "ENTER CHOOSE  ESC BACK", HUD_DIM);
 }
 
 void Game::renderIncubatorFlasks() {
@@ -100,7 +100,7 @@ void Game::renderIncubatorFlasks() {
     const int ty = cy0 + ch + 12;
     if (F.n == 0 || !F.made) {
         drawTextCentered(canvas, cx0 + cw / 2, cy0 + ch / 2 - 4, "EMPTY FLASK", HUD_DIM);
-        drawText(canvas, cx0, ty, "ENTER PUTS IN A SPECIES", HUD_DIM);
+        drawKeys(canvas, cx0, ty, "ENTER PUTS IN A SPECIES", HUD_DIM);
         drawText(canvas, cx0, ty + 9, "SEEN IN A VIAL, OR A", HUD_DIM);
         drawText(canvas, cx0, ty + 18, "CULTURE IN A FLASK", HUD_DIM);
     } else {
@@ -188,10 +188,10 @@ void Game::renderIncubatorFlasks() {
         }
     }
     const int phase = ((int)(realTime / 4)) % 4;   // R-435: a third line, the digits; R-440, R-442: a fourth, N and K
-    const char* const LINES[4] = {"<- -> MEDIUM  + - CHANGE  BKSP EMPTY", "ENTER PUT IN  W LIKE ITS WORLD  F FRESH BROTH",
+    const char* const LINES[4] = {"<-/-> MEDIUM  +/- CHANGE  BKSP EMPTY", "ENTER PUT IN  W LIKE ITS WORLD  F FRESH BROTH",
                                   "0-9 TYPE WARMTH  ENTER SET", "N NAME  K KEEP A COPY IN A FOLDER"};
     const std::string keys = incub.typing ? fmt("TYPE WARMTH  ENTER SET  ESC KEEP %.0f C", F.medium.tempC) : std::string(LINES[phase]);
-    drawTextCentered(canvas, UW / 2, UH - 12, keys.c_str(), incub.typing ? HUD_AMBER : HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 12, keys.c_str(), incub.typing ? HUD_AMBER : HUD_DIM);
 }
 
 // J-01: the chosen flask as it looks under the list: its glass, its liquid (its culture's tone as cloudy as its crowd, its dye, ice, tissue to the

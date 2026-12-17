@@ -28,6 +28,7 @@ struct Settings {
     bool autoMusic = false;          // auto-explore's tape on (M), taken up again as auto-explore begins
     int autoTrack = 0;               // the tape's track in the deck
     double autoTrackAt = -1;         // the second it was left at (-1: no cassette in the deck yet)
+    int cameraEffect = 0;            // R-457: the buggy's and the drone's nose camera: 0 full, 1 soft, 2 off
 
     void clampAll();
     bool load(const std::string& path);

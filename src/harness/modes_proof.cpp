@@ -425,6 +425,10 @@ int runScreens(int argc, char** argv) {
             if (game.testDriveSetup()) { run(0.5); capture("nose"); }
         } else printf("screens: not on the ground (state %d)\n", (int)game.state);
     }
+    // R-455: help's other pages, last, so the pictures before them keep their clock
+    press(KEY_H); run(0.1);
+    for (int p = 2; p <= 9; p++) { game.testHelpPage(p - 1); run(0.1); capture(fmt("help_%d", p).c_str()); }
+    press(KEY_ESCAPE); run(0.1);
     printf("screens: %d pictures in shots/tests/screens, %d drawn differently by one thread, %d never held still\n", shots, differ, unsettled);
     return differ ? 1 : 0;
 }

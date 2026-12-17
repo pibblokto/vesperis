@@ -896,7 +896,8 @@ private:
 public:
     // ---- the buggy (buggy.cpp)
     Vec3 buggyCameraMount() const;                // the nose camera's lens in local metres
-    void cameraFeed(Framebuffer& fb, double t);   // the CCTV look of the nose camera's picture (after the mush, before the RGB conversion)
+    // the CCTV look of the nose camera's picture (after the mush, before the RGB conversion); R-457: `soft` the settings' SOFT
+    void cameraFeed(Framebuffer& fb, double t, bool soft = false);
     double buggyDist() const { return std::sqrt((buggy.x - player.x) * (buggy.x - player.x) + (buggy.z - player.z) * (buggy.z - player.z)); }
 private:
     void updateBuggy(double dt, const Input& in, double t);

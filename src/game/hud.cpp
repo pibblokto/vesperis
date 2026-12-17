@@ -244,7 +244,7 @@ void Game::renderSpaceHUD() {
             }
             if (jumpDigits.empty()) {
                 blendRectRGB(canvas, cx - 148, UH - 55, cx + 148, UH - 44, rgb(0, 0, 0), 150);
-                drawTextCentered(canvas, cx, UH - 53, "N NEXT STAR  ENTER LOCKS  DIGITS JUMP  R CANCELS", HUD_DIM);
+                drawKeysCentered(canvas, cx, UH - 53, "N NEXT STAR  ENTER LOCKS  DIGITS JUMP  R CANCELS", HUD_DIM);
             } else {   // the jump being typed: its length, the way it runs in the galaxy and where its end lies
                 const Vec3 dir = aimDirection(), end = ship.pos / SECTOR_KM + dir * std::atof(jumpDigits.c_str());
                 const int64_t ex = (int64_t)std::floor(end.x), ey = (int64_t)std::floor(end.y), ez = (int64_t)std::floor(end.z);
@@ -252,7 +252,7 @@ void Game::renderSpaceHUD() {
                 blendRectRGB(canvas, cx - 128, UH - 72, cx + 128, UH - 41, rgb(0, 0, 0), 150);
                 drawTextCentered(canvas, cx, UH - 69, fmt("JUMP %s LY %s", jumpDigits.c_str(), galacticHeading(ship.pos / SECTOR_KM, dir).c_str()).c_str(), HUD_WHITE);
                 drawTextCentered(canvas, cx, UH - 60, fmt("END: %s - %.0f LY FROM CORE", REGION_NAMES[galaxyRegion(ex, ey, ez)], fromCore).c_str(), HUD_CYAN);
-                drawTextCentered(canvas, cx, UH - 51, "ENTER JUMPS  BACKSPACE  R CANCELS", HUD_DIM);
+                drawKeysCentered(canvas, cx, UH - 51, "ENTER JUMPS  BACKSPACE  R CANCELS", HUD_DIM);
             }
         }
     }
@@ -312,7 +312,7 @@ void Game::renderSurfaceHUD() {
         // what E or Q does here, over the stamina from the bottom up (R-414: the capsule's, the buggy's and the drone's distances are gone:
         // K calls the capsule, B and F unfold a new buggy or drone at it; the user: "there is no need for that if you can always call
         // capsule in 1 button and buggy/drone in 2")
-        std::vector<std::pair<std::string, uint32_t>> act;
+        std::vector<std::pair<std::string, uint32_t>> act;   // R-455: a line with a key after its dash shows the key in the key colour
         if (e.nearCapsule) act.push_back({"CAPSULE HERE - Q", HUD_AMBER});
         std::string use;   // E's in `updateSurface`'s order
         if (surf.buggy.deployed && surf.buggyDist() <= 3.5) use = "BUGGY HERE - E";
@@ -322,7 +322,11 @@ void Game::renderSurfaceHUD() {
         if (!use.empty()) act.push_back({use, HUD_AMBER});
         if (surf.nearGrave.k >= 0) act.push_back({fmt("A GRAVE: %s", upper(surf.nearGrave.hud).c_str()), HUD_AMBER});   // the stone's name and years
         if (surf.lifeTarget.species >= 0) act.push_back({trunc(upper(animalNameOf(surf.lifeTarget.species)), 28) + " - SHIFT+N", HUD_AMBER});   // J-07, R-452: Shift+N names it
-        for (size_t i = 0; i < act.size(); i++) drawTextShadow(canvas, UW - 8 - textWidth(act[i].first.c_str()), UH - 32 - 8 * (int)i, act[i].first.c_str(), act[i].second, HUD_SHADOW);
+        for (size_t i = 0; i < act.size(); i++) {   // (a grave's line has no key)
+            const int x = UW - 8 - textWidth(act[i].first.c_str()), y = UH - 32 - 8 * (int)i;
+            if (act[i].first.find(" - ") != std::string::npos) drawKeysShadow(canvas, x, y, act[i].first, act[i].second, HUD_SHADOW);
+            else drawTextShadow(canvas, x, y, act[i].first.c_str(), act[i].second, HUD_SHADOW);
+        }
         // stamina bar and pulse (hidden while driving or flying)
         int bx = UW - 68, by = UH - 24;
         if (!pl.swimming) {

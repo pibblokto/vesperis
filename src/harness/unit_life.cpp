@@ -308,4 +308,30 @@ void unitLife(const Check& check) {
               fmt("six ways, %zu forms each: %d frames with a bank of another's; at most %d banks; %d ramps not meeting the field%s", forms.size(), bad, maxBanks, wrongRamps,
                   why.c_str()));
     }
+    {   // B-508: a cell drawn to light or food has its wander narrowed from whole to a quarter over two seconds, here ten minutes into the
+        // slide's clock. Each frame it moves no more than the same cell with its wander whole, plus what the narrowing itself takes off its
+        // place (the narrowed wander is the whole one scaled). A pace set by the narrowed radius raced (its phase the clock times the pace).
+        int n = 0, bad = 0; double worst = 0; std::string why;
+        for (const Morph& m : forms) {
+            if (m.motion != MO_HELICAL && m.motion != MO_ROLLING && m.motion != MO_CRAWLING && m.motion != MO_GLIDING && m.motion != MO_CORKSCREW) continue;
+            n++;
+            Specimen s; s.m = &m; s.seed = 0xB508 + n; s.angle = 0.4; s.form = CF_CELL; s.act = AN_LIVE; s.clock = -1;
+            double wx = 0, wy = 0, nx = 0, ny = 0, was = 1, most = 0;
+            for (int f = 0; f <= 120; f++) {
+                const double t = 600 + f / 60.0, w = 1 - 0.75 * f / 120.0;
+                double x, y, a, x2, y2;
+                s.wander = 1; specimenPlace(s, t, x, y, a);
+                s.wander = w; specimenPlace(s, t, x2, y2, a);
+                if (f > 0) {
+                    const double bound = std::hypot(x - wx, y - wy) + (was - w) * std::hypot(wx, wy) + 1e-9;
+                    most = std::max(most, std::hypot(x2 - nx, y2 - ny) / bound);
+                }
+                wx = x; wy = y; nx = x2; ny = y2; was = w;
+            }
+            worst = std::max(worst, most);
+            if (most > 1) { bad++; if (why.size() < 80) why += fmt(" %s %.0fx;", MICROBE_PLAN_NAMES[m.plan], most); }
+        }
+        check("life: a cell drawn to light or food moves no faster as its wander narrows (B-508)", n >= 10 && bad == 0,
+              fmt("%d moving forms: %d moved past the bound, the most %.2f times it%s", n, bad, worst, why.c_str()));
+    }
 }

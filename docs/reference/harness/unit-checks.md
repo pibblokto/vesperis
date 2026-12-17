@@ -4,7 +4,7 @@ Written by `tools/unitchecks.py` from `UNIT_GROUPS` (`src/harness/unit.cpp`) and
 rather than edit this page (`make check` compares). `vesperis_test unit list` names the groups;
 `vesperis_test unit <group> -q` runs one and prints its failures. A check in a loop is one line here.
 
-53 groups, 546 checks in their order; a group's heading gives its file, its function, the render scale it
+53 groups, 549 checks in their order; a group's heading gives its file, its function, the render scale it
 starts at and its count.
 
 ## noise (`unit_basics.cpp`, `unitNoise`, 1x): 9
@@ -100,7 +100,7 @@ starts at and its count.
 - works: a people that lost its sun's works of the end, its last recording in the last shelter alone (D-05)
 - radar: a drifter's beacon, a radio people's last broadcast under its voice, heard (D-05)
 
-## life (`unit_life.cpp`, `unitLife`, 1x): 15
+## life (`unit_life.cpp`, `unitLife`, 1x): 16
 
 - life: a row a kind, every landable kind's habitats and stages (Z-01)
 - life: the same twice and by the workers (Z-01)
@@ -117,6 +117,7 @@ starts at and its count.
 - life: a slide's frame however reached (Z-02)
 - life: every form within its bounds at every zoom (Z-02)
 - life: a way of seeing's banks its own (Z-02)
+- life: a cell drawn to light or food moves no faster as its wander narrows (B-508)
 
 ## basics (`unit_basics.cpp`, `unitBasics`, 4x): 78
 
@@ -554,8 +555,9 @@ starts at and its count.
 - auto-explore's tape: the cassette deck (R-420)
 - auto-explore's tape: the explorer's folder, else the game's own (R-420)
 
-## states (`unit_navigation.cpp`, `unitStates`, 1x): 9
+## states (`unit_navigation.cpp`, `unitStates`, 1x): 10
 
+- the keys of a hint line are the parts' keys (R-455)
 - the states' table, the old lists
 - the controller's general page, the old lists
 - the states' rows: a name, an update, a picture, a way in, the commands
@@ -593,7 +595,7 @@ starts at and its count.
 - search: the activity vision as a vial reads, its frame in bank 15, absent to the bit when off (R-434)
 - search: the kit's count, its refusals, the cold store without limit and its lines (Z-03, R-432)
 
-## lab (`unit_lab.cpp`, `unitLab`, 1x): 18
+## lab (`unit_lab.cpp`, `unitLab`, 1x): 19
 
 - lab: a slide's frame closed-form in its clock, the same at any thread count (Z-04)
 - lab: a sheet's lines only by what was seen (Z-04)
@@ -613,6 +615,7 @@ starts at and its count.
 - lab: mirrored species ignore each other in a flask (Z-06)
 - lab: the sequencer told at its reading's end; home's species at the tree's root (Z-06)
 - lab: a friend's sheets lent, in cyan and no count; the record's lines byte-stable (Z-07)
+- lab: a long sheet goes on pages inside the frame, Tab turns them and closes it (B-509)
 
 ## experiments (`unit_lab_answers.cpp`, `unitLabAnswers`, 1x): 5
 
