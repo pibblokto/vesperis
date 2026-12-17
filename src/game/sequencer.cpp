@@ -297,10 +297,10 @@ void Game::renderSequencer() {
     const SequencerState& Q = lab.seq;
     blendRectRGB(canvas, 0, 0, UW - 1, UH - 1, rgb(0, 0, 0), 218);
     drawText(canvas, 6, 4, "SEQUENCER", seqColour());
-    drawText(canvas, UW - 6 - textWidth("TAB TREE"), 4, "TAB TREE", HUD_DIM);
+    drawKeys(canvas, UW - 6 - textWidth("TAB TREE"), 4, "TAB TREE", HUD_DIM);
     if (!Q.on) {
         drawTextCentered(canvas, UW / 2, UH / 2 - 12, "EMPTY", HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH / 2, "ENTER: CHOOSE A SPECIES FROM A VIAL OR A FLASK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH / 2, "ENTER: CHOOSE A SPECIES FROM A VIAL OR A FLASK", HUD_DIM);
     } else {
         const double read = sequencerRead();
         const char* abc = alphabetOf(Q.line.genesis.letters);
@@ -359,7 +359,7 @@ void Game::renderSequencer() {
         if (Q.told) for (const std::string& l : Q.result) { if (y < UH - 22) drawText(canvas, 6, y, fitText(l, UW - 12).c_str(), l.compare(0, 3, "TOO") == 0 ? HUD_AMBER : HUD_GREEN); y += 9; }
         else drawText(canvas, 6, y, fmt("SEQUENCING: %.0f SECONDS LEFT", std::ceil(std::max(0.0, Q.t0 + SEQUENCE_S - lab.clock))).c_str(), HUD_DIM);
     }
-    drawTextCentered(canvas, UW / 2, UH - 12, "ENTER SPECIES  BKSP REMOVE  TAB TREE", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 12, "ENTER SPECIES  BKSP REMOVE  TAB TREE", HUD_DIM);
     if (Q.choosing) {   // the chooser over it (R-432: its folders, then the open one's rows)
         const int rowsN = 14, x0 = 20, y0 = 30;
         drawPanel(canvas, x0 - 6, y0 - 14, UW - x0 + 6, y0 + rowsN * 9 + 18, rgb(10, 8, 12), 235, seqColour(0.6f));

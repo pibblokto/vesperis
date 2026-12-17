@@ -309,7 +309,8 @@ void Game::updateCatalogue(const Input& in, double dt, double realDt) {
         if (in.wasPressed(KEY_DOWN) || in.wasPressed(KEY_RIGHT)) catalogueStep(1);
         if (in.wasPressed(KEY_UP) || in.wasPressed(KEY_LEFT)) catalogueStep(-1);
         const std::vector<int> ways = waysSeen(catalogueSheet(C.rows[C.sel].key));
-        if (C.sel != was) { C.seeing = ways[0]; C.t0 = realTime; }
+        if (C.sel != was) { C.seeing = ways[0]; C.t0 = realTime; C.sheetPage = 0; }
+        if (in.wasPressed(KEY_TAB)) { C.sheetPage = (C.sheetPage + 1) % std::max(1, C.sheetPages); audio.beep = BEEP_UI; }   // B-509
         if (in.wasPressed(KEY_V) && C.rows[C.sel].kind == CR_ANIMAL) refuse("ANIMALS ARE SEEN ON THE GROUND", 3);   // J-12
         else if (in.wasPressed(KEY_V)) {
             const auto it = std::find(ways.begin(), ways.end(), C.seeing);
@@ -328,7 +329,7 @@ void Game::updateCatalogue(const Input& in, double dt, double realDt) {
     if (in.wasPressed(KEY_UP)) catalogueStep(-1);
     if (in.wasPressed(KEY_PAGE_DOWN)) catalogueStep(CAT_ROWS - 2);
     if (in.wasPressed(KEY_PAGE_UP)) catalogueStep(-(CAT_ROWS - 2));
-    if (enterKey(in)) { C.page = 1; C.seeing = waysSeen(catalogueSheet(C.rows[C.sel].key))[0]; C.t0 = realTime; audio.beep = BEEP_UI; }
+    if (enterKey(in)) { C.page = 1; C.seeing = waysSeen(catalogueSheet(C.rows[C.sel].key))[0]; C.t0 = realTime; C.sheetPage = 0; audio.beep = BEEP_UI; }
     if (in.wasPressed(KEY_N)) catalogueName();
 }
 
@@ -439,7 +440,7 @@ void Game::renderCatalogue() {
     drawText(canvas, UW - 6 - textWidth(order), 4, order, HUD_WHITE);
     if (C.rows.empty()) {
         drawTextCentered(canvas, UW / 2, 90, "NO SPECIES SEEN YET", HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH - 10, "ESC CLOSE", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "ESC CLOSE", HUD_DIM);
         return;
     }
     C.top = clampi(C.top, std::max(0, C.sel - CAT_ROWS + 2), std::max(0, C.sel - 1));   // its head in view above it where it fits
@@ -454,7 +455,7 @@ void Game::renderCatalogue() {
         if (textWidth(line.c_str()) > UW - 24) line = catalogueLine(R, false);   // its world left out before its words are cut
         drawText(canvas, 18, y, fitText(line, UW - 24).c_str(), sel ? HUD_WHITE : (R.lent ? HUD_CYAN : (catalogueGone(R) ? HUD_DIM : HUD_GREEN)));
     }
-    drawTextCentered(canvas, UW / 2, UH - 10, C.order == 0 ? "ENTER SHEET  TAB BY KIN  N NAME  ESC CLOSE" : "ENTER SHEET  TAB BY WORLD  N NAME  ESC CLOSE",
+    drawKeysCentered(canvas, UW / 2, UH - 10, C.order == 0 ? "ENTER SHEET  TAB BY KIN  N NAME  ESC CLOSE" : "ENTER SHEET  TAB BY WORLD  N NAME  ESC CLOSE",
                      HUD_DIM);
 }
 
@@ -483,7 +484,7 @@ void Game::renderCatalogueSheet() {
     }
     const std::vector<int> ways = waysSeen(seen);
     drawText(canvas, FORM_X, FORM_Y + FORM_H + 4, SEEING_NAMES[C.seeing], HUD_AMBER);
-    if (ways.size() > 1) drawText(canvas, FORM_X, FORM_Y + FORM_H + 13, fmt("V NEXT OF %d WAYS SEEN", (int)ways.size()).c_str(), HUD_DIM);
+    if (ways.size() > 1) drawKeys(canvas, FORM_X, FORM_Y + FORM_H + 13, fmt("V NEXT OF %d WAYS SEEN", (int)ways.size()).c_str(), HUD_DIM);
     if (R.lent) drawText(canvas, FORM_X, FORM_Y + FORM_H + 22, "LENT BY A FRIEND", HUD_CYAN);
     const std::string world = nameOfKey(worldOfKey(R.key));
     std::vector<std::string> lines = sheetLinesOf(R.key, sp, form, world, seen);
@@ -505,15 +506,37 @@ void Game::renderCatalogueSheet() {
         const auto d = W.diedOut.find(i);
         if (d != W.diedOut.end()) after(2, std::string("DIED OUT: ") + diedOutWords(d->second.second) + " " + d->second.first, HUD_RED);
     }
-    int y = FORM_Y;
-    const int x0 = FORM_X + FORM_W + 8, wrap = (UW - 6 - x0) / 6;
-    for (size_t k = 0; k < lines.size(); k++)
-        for (const std::string& w : wrapText(lines[k], (size_t)wrap)) {
-            if (y > UH - 22) break;
-            drawText(canvas, x0, y, w.c_str(), cols[k]);
-            y += 8;
+    // B-509: a sheet longer than the column goes on pages, each with the name at its top and the page and Tab under it, broken between lines
+    const int x0 = FORM_X + FORM_W + 8, wrap = (UW - 6 - x0) / 6, ROWS = (UH - 22 - FORM_Y) / 8 + 1;
+    struct Row { std::string text; uint32_t col; size_t line; };
+    std::vector<Row> out;
+    for (size_t k = 0; k < lines.size(); k++) for (const std::string& w : wrapText(lines[k], (size_t)wrap)) out.push_back({w, cols[k], k});
+    std::vector<Row> rows = out;
+    cat.sheetPages = 1;
+    if ((int)out.size() > ROWS) {
+        size_t head = 0;
+        while (head < out.size() && out[head].line == 0) head++;
+        const int room = ROWS - (int)head - 1;
+        std::vector<size_t> starts{head};
+        for (size_t r = head, n = 0; r < out.size(); r++, n++) {
+            if ((int)n < room) continue;
+            size_t b = r;
+            while (b > starts.back() && out[b].line == out[b - 1].line) b--;
+            if (b == starts.back()) b = r;
+            starts.push_back(b); r = b; n = 0;
         }
-    drawTextCentered(canvas, UW / 2, UH - 10, "UP/DOWN NEXT  V SEEING  N NAME  ESC LIST", HUD_DIM);
+        cat.sheetPages = (int)starts.size();
+        const int pg = std::min(cat.sheetPage, cat.sheetPages - 1);
+        const size_t a = starts[pg], b = pg + 1 < cat.sheetPages ? starts[pg + 1] : out.size();
+        rows.assign(out.begin(), out.begin() + (long)head);
+        rows.insert(rows.end(), out.begin() + (long)a, out.begin() + (long)b);
+        rows.push_back({fmt("PAGE %d/%d  TAB MORE", pg + 1, cat.sheetPages), HUD_DIM, lines.size()});
+    }
+    for (size_t k = 0; k < rows.size(); k++) {
+        if (rows[k].line == lines.size()) drawKeys(canvas, x0, FORM_Y + (int)k * 8, rows[k].text, rows[k].col);
+        else drawText(canvas, x0, FORM_Y + (int)k * 8, rows[k].text.c_str(), rows[k].col);
+    }
+    drawKeysCentered(canvas, UW / 2, UH - 10, "UP/DOWN NEXT  V SEEING  N NAME  ESC LIST", HUD_DIM);
 }
 
 // J-12: an animal species' sheet: its name, its world, its words, its way, what it was seen doing, the nearest it came and the most seen at once,
@@ -562,7 +585,7 @@ void Game::renderCatalogueAnimal() {
             drawText(canvas, x0, y, w.c_str(), c);
             y += 8;
         }
-    drawTextCentered(canvas, UW / 2, UH - 10, "UP/DOWN NEXT  N NAME  ESC LIST", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 10, "UP/DOWN NEXT  N NAME  ESC LIST", HUD_DIM);
 }
 
 // B-500 (KI-488): an animal on its sheet as the ground draws it: its body posed and made into shapes by the ground's own code (`poseAnimal`,
@@ -676,8 +699,10 @@ void Game::cataloguePad(PadMenu& m) const {
     m.title = "CATALOGUE";
     if (cat.page == 1) {
         m.item("NEXT", KEY_DOWN); m.item("PREVIOUS", KEY_UP); m.item("NEXT WAY OF SEEING", KEY_V); m.item("NAME SPECIES", KEY_N);
+        if (cat.sheetPages > 1) m.item("MORE OF SHEET", KEY_TAB);   // B-509
         m.item("BACK TO LIST", KEY_ESCAPE);
         m.button(PR_B, KEY_ESCAPE, "LIST"); m.button(PR_X, KEY_V, "SEEING"); m.button(PR_Y, KEY_N, "NAME");
+        if (cat.sheetPages > 1) m.button(PR_SELECT, KEY_TAB, "MORE");
         return;
     }
     if (!cat.rows.empty()) { m.item("SHEET", KEY_ENTER); m.item("NAME SPECIES", KEY_N); }

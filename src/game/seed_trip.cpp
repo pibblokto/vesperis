@@ -278,5 +278,5 @@ void Game::renderSeedPage() {
     }
     const bool clouds = world && seedCloudDeck(sys.bodies[b]);   // (J-14: up into its clouds)
     if (!drawMapStatus())
-        drawTextCentered(canvas, UW / 2, UH - 10, clouds ? "C CULTURE  ARROWS  PGUP CLOUDS  ENTER SEND  ESC BACK" : "C CULTURE  ARROWS  PGDN DEEPER  ENTER SEND  ESC BACK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, clouds ? "C CULTURE  ARROWS  PGUP CLOUDS  ENTER SEND  ESC BACK" : "C CULTURE  ARROWS  PGDN DEEPER  ENTER SEND  ESC BACK", HUD_DIM);
 }

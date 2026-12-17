@@ -110,7 +110,7 @@ void Game::renderGuideMenu() {
         drawText(canvas, 56, y, label.c_str(), sel ? HUD_WHITE : HUD_GREEN);
         if (sel) drawText(canvas, 46, y, ">", HUD_AMBER);
     }
-    drawTextCentered(canvas, UW / 2, bottom - 10, "UP/DOWN  ENTER  ESC", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 10, "UP/DOWN  ENTER  ESC", HUD_DIM);
 }
 
 // ---------------------------------------------------------------------------
@@ -271,7 +271,7 @@ void Game::renderTextEntry() {
         drawTextCentered(canvas, UW / 2, top + 38, fmt("MARKS %s - TAB CHANGES", k.c_str()).c_str(), HUD_CYAN);
     }
     if (textKind == TEXT_PLACE) drawTextCentered(canvas, UW / 2, top + 38, trunc(textGalaxyLine, 50).c_str(), HUD_CYAN);   // the place marked
-    drawTextCentered(canvas, UW / 2, bottom - 12, "LETTERS, DIGITS, SPACE, -   ENTER OK   ESC CANCEL", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 12, "LETTERS, DIGITS, SPACE, -   ENTER OK   ESC CANCEL", HUD_DIM);
 }
 
 // ---------------------------------------------------------------------------
@@ -308,7 +308,7 @@ void Game::renderLog() {
         y += 8 + 8 * (int)std::min<size_t>(2, std::max<size_t>(1, lines.size())) + 3;
     }
     if (n == 0) drawTextCentered(canvas, UW / 2, 90, "NOTHING WRITTEN YET", HUD_DIM);
-    drawTextCentered(canvas, UW / 2, UH - 10, "UP/DOWN PAGE   ESC CLOSE", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 10, "UP/DOWN PAGE   ESC CLOSE", HUD_DIM);
 }
 
 // P-00: the world types walked on one line of 48 characters (two spaces in): their short names as far as they go, the count of the
@@ -459,7 +459,7 @@ void Game::renderStats() {
         Star h;
         if (placeInSector(hx, hy, hz, h, true)) line(fmt("HOME STAR             %s (%s)", upper(starNameOf(h)).c_str(), STAR_CLASSES[h.cls].code), HUD_CYAN);
     }
-    drawTextCentered(canvas, UW / 2, UH - 10, statsKindsOverflow() ? "L LIFE   K WORLD TYPES   ANY OTHER KEY CLOSES" : "L LIFE   ANY OTHER KEY CLOSES", HUD_DIM);   // Z-07
+    drawKeysCentered(canvas, UW / 2, UH - 10, statsKindsOverflow() ? "L LIFE   K WORLD TYPES   ANY OTHER KEY CLOSES" : "L LIFE   ANY OTHER KEY CLOSES", HUD_DIM);   // Z-07
 }
 
 // X-04: the photographs and the probes' recordings (each by its final image: shots/probe_<n>.png, a lent one drawn), in the order
@@ -516,7 +516,7 @@ void Game::updateGallery(const Input& in, double dt, double realDt) {
 void Game::renderGallery() {
     blendRectRGB(canvas, 0, 0, UW - 1, UH - 1, rgb(0, 0, 0), 235);
     int n = (int)galleryItems.size();
-    if (n == 0) { drawTextCentered(canvas, UW / 2, 90, "NO PHOTOGRAPHS YET - P TAKES ONE", HUD_DIM); drawTextCentered(canvas, UW / 2, UH - 10, "ESC CLOSE", HUD_DIM); return; }
+    if (n == 0) { drawKeysCentered(canvas, UW / 2, 90, "NO PHOTOGRAPHS YET - P TAKES ONE", HUD_DIM); drawKeysCentered(canvas, UW / 2, UH - 10, "ESC CLOSE", HUD_DIM); return; }
     gallerySel = clampi(gallerySel, 0, n - 1);
     const GalleryItem& it = galleryItems[gallerySel];
     const ProbeRecord* rec = it.rec >= 0 && it.rec < (int)guide.probes.size() ? &guide.probes[it.rec] : nullptr;
@@ -547,11 +547,11 @@ void Game::renderGallery() {
     if (rec) {
         drawText(canvas, fx, fy + fh + 4, fmt("%d/%d  %s%s", gallerySel + 1, n, recordTitle(*rec).c_str(), rec->lent ? "  LENT" : "").c_str(), rec->lent ? HUD_CYAN : HUD_AMBER);
         drawText(canvas, fx, fy + fh + 13, trunc(galleryCaption, 42).c_str(), HUD_GREEN);
-        drawTextCentered(canvas, UW / 2, UH - 8, "LEFT/RIGHT BROWSE  ENTER PLAYS  ESC CLOSE", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 8, "LEFT/RIGHT BROWSE  ENTER PLAYS  ESC CLOSE", HUD_DIM);
         return;
     }
     std::string name = it.file.substr(it.file.rfind('/') + 1);
     drawText(canvas, fx, fy + fh + 4, fmt("%d/%d  %s", gallerySel + 1, n, upper(name).c_str()).c_str(), HUD_AMBER);
     drawText(canvas, fx, fy + fh + 13, trunc(galleryCaption, 42).c_str(), HUD_GREEN);
-    drawTextCentered(canvas, UW / 2, UH - 8, "LEFT/RIGHT BROWSE   ESC CLOSE", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 8, "LEFT/RIGHT BROWSE   ESC CLOSE", HUD_DIM);
 }

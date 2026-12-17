@@ -244,14 +244,18 @@ double SurfaceView::findOpenRun(double& ox, double& oz, double& heading) {
 
 // R-204: the nose camera's picture. Lifted blacks and half the saturation with a cold cast (palette), then
 // scanlines, a vignette, sensor noise and a slow rolling band on the intensities. Applied after the mush so the
-// lines and the grain stay crisp, before the RGB conversion, like the vision modes.
-void SurfaceView::cameraFeed(Framebuffer& fb, double t) {
+// lines and the grain stay crisp, before the RGB conversion, like the vision modes. R-457: SOFT keeps more colour, lifts the blacks less,
+// and has fainter lines, vignette, noise and band (the player found the full look too strong).
+void SurfaceView::cameraFeed(Framebuffer& fb, double t, bool soft) {
+    const double sat = soft ? 0.8 : 0.45, lift = soft ? 6 : 16, odd = soft ? 0.94 : 0.82, vigK = soft ? 0.25 : 0.45, bandK = soft ? 1.02 : 1.05;
+    const int noise = soft ? 41 : 97;   // +-1.5 shades of noise, +-0.6 soft (32 units per shade)
     for (int i = 0; i < BANKS * 64; i++) {
         if (sightFrame && i / 64 == 15) continue;   // R-434: the activity vision's ramp keeps its colours through the camera
         uint8_t* c = fb.pal + i * 3;
         double lum = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
-        double r = lum + (c[0] - lum) * 0.45, g = lum + (c[1] - lum) * 0.45, bl = lum + (c[2] - lum) * 0.45;
-        c[0] = (uint8_t)clampd(16 + r * 0.86, 0, 255); c[1] = (uint8_t)clampd(16 + g * 0.93, 0, 255); c[2] = (uint8_t)clampd(16 + bl * 0.98, 0, 255);
+        double r = lum + (c[0] - lum) * sat, g = lum + (c[1] - lum) * sat, bl = lum + (c[2] - lum) * sat;
+        const double cr = soft ? 0.95 : 0.86, cg = soft ? 0.97 : 0.93;
+        c[0] = (uint8_t)clampd(lift + r * cr, 0, 255); c[1] = (uint8_t)clampd(lift + g * cg, 0, 255); c[2] = (uint8_t)clampd(lift + bl * 0.98, 0, 255);
     }
     int S = FB_SCALE;
     static std::vector<float> vx, vy;
@@ -263,13 +267,13 @@ void SurfaceView::cameraFeed(Framebuffer& fb, double t) {
     parallelFor(FBH, 32, [&](int yb, int ye) {
         uint32_t rs = rowStart[yb];
         for (int y = yb; y < ye; y++) {
-            double line = ((y / S) & 1) ? 0.82 : 1.0;
-            double band = std::abs(y - bandY) < 10 * S ? 1.05 : 1.0;
+            double line = ((y / S) & 1) ? odd : 1.0;
+            double band = std::abs(y - bandY) < 10 * S ? bandK : 1.0;
             Pix* row = &fb.idx[(size_t)y * FBW];
             for (int x = 0; x < FBW; x++) {
                 rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5;
-                double vig = 1 - 0.45 * std::max(0.0, (double)(vx[x] + vy[y]) - 0.45);
-                int inten = (int)(intenOf(row[x]) * line * band * vig) + (int)(rs % 97) - 48;   // +-1.5 shades of noise (32 units per shade)
+                double vig = 1 - vigK * std::max(0.0, (double)(vx[x] + vy[y]) - 0.45);
+                int inten = (int)(intenOf(row[x]) * line * band * vig) + (int)(rs % noise) - noise / 2;
                 row[x] = pixI(bankOf(row[x]), inten);
             }
         }

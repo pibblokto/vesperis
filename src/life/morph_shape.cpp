@@ -279,11 +279,13 @@ Pose poseAt(const Morph& m, const Specimen& sp, double tSlide) {
     Pose P; P.x = sp.x; P.y = sp.y; P.angle = sp.angle;
     const double t = sp.clock >= 0 ? sp.clock : tSlide;   // R-438: its moves by its own clock (its kind's pace), its jiggle by the slide's
     const uint64_t h = mix64(sp.seed ^ 0x5EED0F7E57ULL);
-    const double R = motionRadius(m) * sp.wander, body = std::max(m.lengthUm, m.widthUm);
+    // B-508: the wander's pace is set by its whole radius. Narrowed (`wander` under 1: a cell drawn to light, food or the field) it moves
+    // less, at the same pace: a pace set by the narrowed radius sped up as it narrowed, and its phase (the clock times the pace) raced.
+    const double R0 = motionRadius(m), R = R0 * sp.wander, body = std::max(m.lengthUm, m.widthUm);
     const bool drift = sp.vx != 0 || sp.vy != 0;
     const int motion = sp.still ? (int)MO_NONE : m.motion;
     auto lissajous = [&](double rate) {
-        const double w = rate / std::max(1e-6, R);
+        const double w = rate / std::max(1e-6, R0);
         const double ax = R * smoothNoise(h, t, w), ay = R * smoothNoise(h ^ 0xABCDEFULL, t, w);
         const double dt = 0.02;
         const double bx = R * smoothNoise(h, t + dt, w), by = R * smoothNoise(h ^ 0xABCDEFULL, t + dt, w);
@@ -313,7 +315,7 @@ Pose poseAt(const Morph& m, const Specimen& sp, double tSlide) {
         }
         case MO_HELICAL: case MO_ROLLING: case MO_CRAWLING: lissajous(m.speed); break;
         case MO_GLIDING: case MO_CORKSCREW: {
-            const double w = m.speed / std::max(1e-6, R);
+            const double w = m.speed / std::max(1e-6, R0);
             const double s = R * std::sin(t * w + h01(h) * TAU);
             const double c = std::cos(t * w + h01(h) * TAU);
             P.x += s * std::cos(sp.angle); P.y += s * std::sin(sp.angle);

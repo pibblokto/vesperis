@@ -152,7 +152,7 @@ void Game::renderShardTimeline() {
     }
     if (!shardWorld.history || eraX0.empty()) {
         drawTextCentered(canvas, UW / 2, 90, "COMPUTER CANNOT PLACE THEIR YEARS", HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH - 10, "TAB PAGE  ESC BACK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "TAB PAGE  ESC BACK", HUD_DIM);
         return;
     }
     const History& H = *shardWorld.history;
@@ -245,7 +245,7 @@ void Game::renderShardTimeline() {
         drawText(canvas, 12, 167, mediumLine(s).c_str(), HUD_DIM);
         drawText(canvas, 12, 176, recordSummary(idx, 49).c_str(), read ? HUD_GREEN : HUD_DIM);
     }
-    drawTextCentered(canvas, UW / 2, UH - 10, "ARROWS  SHIFT FAST  ENTER READ  TAB PAGE  ESC BACK", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 10, "ARROWS  SHIFT FAST  ENTER READ  TAB PAGE  ESC BACK", HUD_DIM);
 }
 
 // the history as the records read so far tell it: the age once told, the events learnt under their eras (a name amber, a word read green,
@@ -309,5 +309,5 @@ void Game::renderShardHistory() {
             fillRectRGB(canvas, UW - 9, a, UW - 7, std::max(a + 2, b), HUD_DIM);
         }
     }
-    drawTextCentered(canvas, UW / 2, UH - 10, ne > 0 ? "UP/DOWN  SHIFT FAST  ENTER READ  TAB PAGE  ESC BACK" : "TAB PAGE  ESC BACK", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 10, ne > 0 ? "UP/DOWN  SHIFT FAST  ENTER READ  TAB PAGE  ESC BACK" : "TAB PAGE  ESC BACK", HUD_DIM);
 }

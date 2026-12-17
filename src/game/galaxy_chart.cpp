@@ -753,6 +753,6 @@ void Game::renderGalaxyChart() {
         if (plotted) keys = "ENTER FLY  TAB LOOK THERE  ESC KEEP TARGET";
         else if (away && galaxyMarkNear(cur.x, cur.z, 4) >= 0) keys = "ENTER PLOT  L RENAME  DEL TWICE REMOVES  C YOU";
         else if (away) keys = ship.mode == ShipState::VIMANA ? "N STOPS  L MARK  PGUP/PGDN HEIGHT  C YOU" : "ENTER PLOT  N STOPS  L MARK  PGUP/PGDN HEIGHT  C YOU";
-        drawTextCentered(canvas, UW / 2, UH - 12, keys, HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 12, keys, HUD_DIM);
     }
 }

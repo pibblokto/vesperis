@@ -232,6 +232,6 @@ void Game::renderRadarCamera() {
         l1 = "SWEEP - A RISE ON THE METER IS A SIGNAL";
     drawTextCentered(canvas, cx, UH - 54, l1.c_str(), c1);
     if (!l2.empty()) drawTextCentered(canvas, cx, UH - 46, l2.c_str(), fc);
-    if (!l3.empty()) drawTextCentered(canvas, cx, UH - 38, l3.c_str(), HUD_GREEN);
-    drawTextShadow(canvas, 18, UH - 26, "+/- GAIN  B / ESC LEAVE", fd, HUD_SHADOW);   // the telescope's place, clear of the bracket's upright
+    if (!l3.empty()) drawKeysCentered(canvas, cx, UH - 38, l3.c_str(), HUD_GREEN);
+    drawKeysShadow(canvas, 18, UH - 26, "+/- GAIN  B / ESC LEAVE", fd, HUD_SHADOW);   // the telescope's place, clear of the bracket's upright
 }

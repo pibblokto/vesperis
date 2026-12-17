@@ -212,7 +212,7 @@ void Game::renderCaseWorlds() {
         drawTextCentered(canvas, UW / 2, 80, "CASE IS EMPTY", HUD_GREEN);
         drawTextCentered(canvas, UW / 2, 92, "INSTRUMENTS LIE IN THE OLD PEOPLES' RUINS,", HUD_DIM);
         drawTextCentered(canvas, UW / 2, 101, "BESIDE THEIR MUSIC, TAKEN BY HAND OR BY DRONE", HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH - 10, "ESC BACK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "ESC BACK", HUD_DIM);
         return;
     }
     const int rows = 9, page = icase.worldSel / rows, pages = (nw + rows - 1) / rows;
@@ -233,7 +233,7 @@ void Game::renderCaseWorlds() {
         const int c = icase.worldCounts[i];
         drawText(canvas, 16, y + 9, fmt("%d INSTRUMENT%s", c, c == 1 ? "" : "S").c_str(), HUD_DIM);
     }
-    drawTextCentered(canvas, UW / 2, UH - 10, "UP/DOWN  ENTER OPENS A WORLD  ESC CLOSE", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 10, "UP/DOWN  ENTER OPENS A WORLD  ESC CLOSE", HUD_DIM);
 }
 
 void Game::renderInstruments() {
@@ -246,7 +246,7 @@ void Game::renderInstruments() {
     std::string who = inRange && icase.worldSel < (int)icase.worldPeoples.size() ? icase.worldPeoples[icase.worldSel] : std::string();
     if (who.empty() && icase.valid) who = icase.people;
     drawText(canvas, 6, 4, (who.empty() ? trunc(wname, 30) : trunc(wname, 16) + " - " + trunc(who, 16)).c_str(), HUD_AMBER);
-    if (n == 0) { drawTextCentered(canvas, UW / 2, 80, "NOTHING OF THIS WORLD IN THE CASE", HUD_GREEN); drawTextCentered(canvas, UW / 2, UH - 10, "ESC BACK", HUD_DIM); return; }
+    if (n == 0) { drawTextCentered(canvas, UW / 2, 80, "NOTHING OF THIS WORLD IN THE CASE", HUD_GREEN); drawKeysCentered(canvas, UW / 2, UH - 10, "ESC BACK", HUD_DIM); return; }
     const std::string head = n == 1 ? "1 INSTRUMENT" : fmt("%d INSTRUMENTS", n);
     drawText(canvas, UW - 6 - textWidth(head.c_str()), 4, head.c_str(), HUD_DIM);
     // the world's instruments
@@ -272,7 +272,7 @@ void Game::renderInstruments() {
         drawText(canvas, 124, 135, trunc(std::string("DISC: ") + PIECE_FORM_NAMES[std::max(0, std::min(PF_COUNT - 1, icase.disc.form))], 31).c_str(), HUD_GREEN);
         const std::string st = icase.discOn ? fmt("TURNING  %d:%02d OF %d:%02d", (int)icase.discT / 60, (int)icase.discT % 60, (int)icase.disc.seconds / 60, (int)icase.disc.seconds % 60) : "STILL";
         drawText(canvas, 124, 144, st.c_str(), icase.discOn ? HUD_AMBER : HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH - 10, "ENTER WIND UP  UP/DOWN ANOTHER  ESC BACK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "ENTER WIND UP  UP/DOWN ANOTHER  ESC BACK", HUD_DIM);
         return;
     }
     drawText(canvas, 124, 135, trunc(traditionLine(icase.tradition), showReg ? 23 : 31).c_str(), HUD_GREEN);   // room for the register's word
@@ -287,5 +287,5 @@ void Game::renderInstruments() {
         fillRectRGB(canvas, x, 174 - h, x + 9, 174, col);
         drawText(canvas, x + 2, 177, fmt("%d", (d + 1) % 10).c_str(), g > 0.05 ? HUD_AMBER : HUD_DIM);
     }
-    drawTextCentered(canvas, UW / 2, UH - 10, "1-9 AND 0 PLAY  LEFT/RIGHT REGISTER  UP/DOWN  ESC", HUD_DIM);   // Esc to the worlds
+    drawKeysCentered(canvas, UW / 2, UH - 10, "1-9 AND 0 PLAY  LEFT/RIGHT REGISTER  UP/DOWN  ESC", HUD_DIM);   // Esc to the worlds
 }

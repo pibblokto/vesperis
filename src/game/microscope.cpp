@@ -376,9 +376,10 @@ void Game::updateMicroscope(const Input& in, double dt, double realDt) {
     microscopeFrame();
     if (!scope.said.empty() && realTime >= statusUntil) { status(scope.said.front(), 4); scope.said.erase(scope.said.begin()); }   // R-437
     // Tab: the sheet of the species under the crosshair (it stays on the one shown till Tab again); N names it
-    if (in.wasPressed(KEY_TAB)) {
-        if (scope.sheet) scope.sheet = false;
-        else if (microscopeSpeciesUnder() >= 0) { scope.sheet = true; scope.sheetSpecies = microscopeSpeciesUnder(); }
+    if (in.wasPressed(KEY_TAB)) {   // B-509: a long sheet's pages first, then closed
+        if (scope.sheet && scope.sheetPage + 1 < scope.sheetPages) scope.sheetPage++;
+        else if (scope.sheet) scope.sheet = false;
+        else if (microscopeSpeciesUnder() >= 0) { scope.sheet = true; scope.sheetSpecies = microscopeSpeciesUnder(); scope.sheetPage = 0; scope.sheetPages = 1; }
         else refuse("NO CELL UNDER THE CROSSHAIR FOR A SHEET", 3);
         audio.beep = BEEP_UI;
     }
@@ -773,7 +774,7 @@ void Game::microscopePad(PadMenu& m) const {
     m.item(!st.magnet ? "MAGNET ON" : (std::cos(st.field) > 0 ? "TURN MAGNET HALF ROUND" : "MAGNET OFF"), KEY_M);
     m.item(st.food ? "RINSE SLIDE" : "DROP OF FOOD", KEY_F);
     if (std::fabs(st.setC - scope.mount.stageC) >= 0.05) m.item("STAGE TO VIAL'S WARMTH", KEY_H, MOD_SHIFT);
-    m.item("SHEET", KEY_TAB); m.item("NAME SPECIES", KEY_N); m.item("MICROGRAPH", KEY_P);
+    m.item(scope.sheet && scope.sheetPage + 1 < scope.sheetPages ? "MORE OF SHEET" : "SHEET", KEY_TAB); m.item("NAME SPECIES", KEY_N); m.item("MICROGRAPH", KEY_P);   // B-509
     m.item("SET STAGE WARMTH", KEY_H);   // (last: its entry's page follows)
     m.item("KEEP IN FOLDER", KEY_K);      // R-440 (after the warmth's: its folders' page follows)
     m.item("LISTS", KEY_ESCAPE);

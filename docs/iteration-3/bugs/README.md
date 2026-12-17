@@ -123,6 +123,8 @@
 | B-505 | The ground's budgets set again from their medians: `surface 4x` had 4.5 ms against a median of 3.44 (1.31 times; a run beside other work went over), `surface 2x` 2.8 against 2.09; both are 1.5 times their medians now, 5.2 and 3.1 | S4 | resolved 2026-11-23 (J-16), `resolved/` |
 | B-506 | Frames drawn before their maps: `rogues`, `probe` and `traits` shot frames soon after a new place, and a globe whose map was still being made on its thread came out flat in some runs; the scenes wait for every map of the system first | S4 | resolved 2026-11-23 (J-16), `resolved/` |
 | B-507 | The flow's game drew past its buffers: the games a stage makes of its own (the reload's, auto-explore's) left the process at 4x, and the flow's game, at 1x, drew a 4x frame after them; it takes its own frame size back first | S4 | resolved 2026-11-23 (J-16), `resolved/` |
+| B-508 | Cells drawn to light or food jittered: a narrowing wander took its pace from the narrowed radius, and its phase (the slide's clock times the pace) raced; the pace is now the whole radius's | S3 | resolved 2026-12-17 (1.5.1), `resolved/` |
+| B-509 | A long species sheet ran off the bottom of the screen at the microscope and was cut short in the catalogue; a long sheet now goes on pages that Tab turns | S3 | resolved 2026-12-17 (1.5.1), `resolved/` |
 
 `KNOWN-ISSUES.md` lists what stays open. New reports: in chat, or `TEMPLATE.md` copied to `B-NNN-short-title.md`
 (the next free id is in `docs/STATUS.md`).

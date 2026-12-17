@@ -568,7 +568,7 @@ void Game::renderShards() {
                 drawText(canvas, 16, y + 9, row.c_str(), HUD_DIM);
             }
         }
-        drawTextCentered(canvas, UW / 2, UH - 10, nw ? "UP/DOWN  ENTER A WORLD  ESC CLOSE" : "ESC CLOSE", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, nw ? "UP/DOWN  ENTER A WORLD  ESC CLOSE" : "ESC CLOSE", HUD_DIM);
         return;
     }
     const std::string& key = shardWorld.key;
@@ -641,14 +641,14 @@ void Game::renderShards() {
             const int bx0 = 100, bx1 = UW - 12;
             drawRectRGB(canvas, bx0, UH - 22, bx1, UH - 16, HUD_DIM);
             if (u > 0) fillRectRGB(canvas, bx0 + 1, UH - 21, bx0 + 1 + (int)((bx1 - bx0 - 2) * u), UH - 17, HUD_GREEN);
-            drawTextCentered(canvas, UW / 2, UH - 10, "ENTER SKIP  SPACE PAUSE  ESC STOP", HUD_DIM);
+            drawKeysCentered(canvas, UW / 2, UH - 10, "ENTER SKIP  SPACE PAUSE  ESC STOP", HUD_DIM);
         } else {
             drawText(canvas, 12, UH - 22, fmt("%s %3d%%   %d OF %d WORDS READ", speechPaused ? "PAUSED " : "PLAYING", (int)(100 * u), read, total).c_str(), HUD_GREEN);
-            drawTextCentered(canvas, UW / 2, UH - 10, pages > 1 ? "ENTER STOPS  UP/DOWN PAGE  LEFT/RIGHT  ESC BACK" : "ENTER STOPS  SPACE PAUSE  LEFT/RIGHT  ESC BACK", HUD_DIM);
+            drawKeysCentered(canvas, UW / 2, UH - 10, pages > 1 ? "ENTER STOPS  UP/DOWN PAGE  LEFT/RIGHT  ESC BACK" : "ENTER STOPS  SPACE PAUSE  LEFT/RIGHT  ESC BACK", HUD_DIM);
         }
     } else {
         drawText(canvas, 12, UH - 22, fmt("%d OF %d WORDS READ   LANGUAGE %d%% (%d SHARD%s)", read, total, pct, n, n == 1 ? "" : "S").c_str(), HUD_GREEN);
-        drawTextCentered(canvas, UW / 2, UH - 10, pages > 1 ? "ENTER READ  UP/DOWN PAGE  LEFT/RIGHT" : "ENTER PLAY AGAIN  LEFT/RIGHT ANOTHER  ESC BACK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, pages > 1 ? "ENTER READ  UP/DOWN PAGE  LEFT/RIGHT" : "ENTER PLAY AGAIN  LEFT/RIGHT ANOTHER  ESC BACK", HUD_DIM);
     }
 }
 
@@ -793,7 +793,7 @@ void Game::renderShardRecords() {
     }
     {   // SHIFT FAST beside the rest: the kind's keys drawn as the font's arrows (LEFT/RIGHT left no room: 59 characters of 53)
         const std::string kind = std::string(1, CH_LEFT) + std::string(1, CH_RIGHT) + " KIND";
-        drawTextCentered(canvas, UW / 2, UH - 10, ("ENTER READ  " + kind + "  SHIFT FAST  TAB PAGE" + (anyPending ? "   * UNREAD" : "  ESC BACK")).c_str(), HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, ("ENTER READ  " + kind + "  SHIFT FAST  TAB PAGE" + (anyPending ? "   * UNREAD" : "  ESC BACK")).c_str(), HUD_DIM);
     }
 }
 
@@ -852,10 +852,10 @@ void Game::renderPiece() {
         const int bx0 = 100, bx1 = UW - 12;
         drawRectRGB(canvas, bx0, UH - 22, bx1, UH - 16, HUD_DIM);
         if (u > 0) fillRectRGB(canvas, bx0 + 1, UH - 21, bx0 + 1 + (int)((bx1 - bx0 - 2) * u), UH - 17, HUD_GREEN);
-        drawTextCentered(canvas, UW / 2, UH - 10, "N NAME  SPACE PAUSE  LEFT/RIGHT ANOTHER  ESC BACK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "N NAME  SPACE PAUSE  LEFT/RIGHT ANOTHER  ESC BACK", HUD_DIM);
     } else {
         drawText(canvas, 12, UH - 22, fmt("PIECE ENDED   %d NOTES IN %d CYCLES", (int)P.notes.size(), P.cycles).c_str(), HUD_GREEN);
-        drawTextCentered(canvas, UW / 2, UH - 10, "ENTER PLAY AGAIN  N NAME  LEFT/RIGHT  ESC BACK", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "ENTER PLAY AGAIN  N NAME  LEFT/RIGHT  ESC BACK", HUD_DIM);
     }
 }
 

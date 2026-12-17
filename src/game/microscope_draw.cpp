@@ -163,13 +163,13 @@ void Game::renderMicroscopeHUD() {
             drawTextShadow(canvas, UW / 2 - textWidth(form.c_str()) / 2, UH - 34, form.c_str(), col, HUD_SHADOW);
         }
     }
-    if (scope.typing) drawTextCentered(canvas, UW / 2, UH - 10, fmt("TYPE WARMTH  ENTER SET  ESC KEEP %.0f C", st.setC).c_str(), HUD_AMBER);   // R-438
+    if (scope.typing) drawKeysCentered(canvas, UW / 2, UH - 10, fmt("TYPE WARMTH  ENTER SET  ESC KEEP %.0f C", st.setC).c_str(), HUD_AMBER);   // R-438
     else if (realTime >= statusUntil) {   // the keys, two lines in turn (the controller's are its Y page)
         const int phase = (int)(std::fmod(realTime, sp >= 0 ? 12.0 : 8.0) / 4);   // R-440: a third with a cell under the crosshair, K
         const char* keys = scope.tracking ? "ENTER RELEASE  TAB SHEET  N NAME  K KEEP"
-                                          : (phase == 0 ? "1-6 WAYS  +/- ZOOM  [ ] FOCUS  ENTER TRACK"
+                                          : (phase == 0 ? "1-6 WAYS  +/- ZOOM  [/] FOCUS  ENTER TRACK"
                                                         : (phase == 1 ? "L LIGHT  M MAGNET  H WARMTH  F FOOD  TAB SHEET" : "TAB SHEET  N NAME  K KEEP"));
-        drawTextCentered(canvas, UW / 2, UH - 10, keys, fd);
+        drawKeysCentered(canvas, UW / 2, UH - 10, keys, fd);
     }
 }
 
@@ -225,7 +225,7 @@ void Game::renderMicroscopeList() {
     }
     const char* keys = f.id == FOLDER_WORLD ? "ENTER STAGE  BKSP EMPTY  ESC BACK"
                      : (f.id == FOLDER_FLASKS ? "ENTER DROP ON STAGE  ESC BACK" : "ENTER STAGE  M MOVE  C COPY  BKSP DISCARD");
-    drawTextCentered(canvas, UW / 2, bottom - 10, keys, HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 10, keys, HUD_DIM);
     if (!scope.moving) return;
     // R-433: M's chooser over the list: UNSORTED and the explorer's folders, the culture's own marked
     const int n2 = 1 + (int)lab.folders.size(), x0 = 70, x1 = UW - 70, h = std::min(10, n2) * rowH + 30, y0 = (UH - h) / 2;
@@ -252,7 +252,7 @@ void Game::renderMicroscopeFolders(const std::vector<LabFolder>& F) {
             drawText(canvas, 16, top + 18, "COLD STORE EMPTY", HUD_AMBER);
             drawTextCentered(canvas, UW / 2, top + 60, "NO VIALS IN THE COLD STORE", HUD_DIM);
             drawTextCentered(canvas, UW / 2, top + 72, "ON THE GROUND O TAKES A SAMPLE", HUD_DIM);
-            drawTextCentered(canvas, UW / 2, bottom - 10, "TAB CULTURES  ESC BACK", HUD_DIM);
+            drawKeysCentered(canvas, UW / 2, bottom - 10, "TAB CULTURES  ESC BACK", HUD_DIM);
             return;
         }
         drawText(canvas, 16, top + 18, fmt("COLD STORE: %d VIAL%s FROM %d WORLD%s", (int)coldStore.size(), coldStore.size() == 1 ? "" : "S", nf, nf == 1 ? "" : "S").c_str(), HUD_AMBER);
@@ -284,19 +284,45 @@ void Game::renderMicroscopeFolders(const std::vector<LabFolder>& F) {
     const char* keys = scope.tab == 0 ? "ENTER OPEN WORLD  TAB CULTURES  ESC BACK"
                      : (f.id <= 0 ? "ENTER OPEN  N NEW FOLDER  TAB VIALS  ESC BACK"
                                   : (f.rows.empty() ? "ENTER OPEN  N NEW  R RENAME  BKSP REMOVE" : "ENTER OPEN  N NEW  R RENAME  ESC BACK"));
-    drawTextCentered(canvas, UW / 2, bottom - 10, keys, HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 10, keys, HUD_DIM);
 }
 
-// a species' sheet, over the slide's right: its lines as seen (sheetLines), wrapped to the panel
+// a species' sheet, over the slide's right: its lines as seen (sheetLines), wrapped to the panel. B-509: a sheet longer than the frame holds
+// (18 rows) goes on pages, each with the name at its top and the page and Tab under it, broken between lines
 void Game::renderMicroscopeSheet() {
     const std::vector<std::string> lines = sheetLines(scope.sheetSpecies);
     if (lines.empty()) return;
-    std::vector<std::pair<std::string, uint32_t>> out;
+    struct Row { std::string text; uint32_t col; size_t line; };
+    std::vector<Row> out;
     for (size_t i = 0; i < lines.size(); i++) {
         const uint32_t col = i == 0 ? HUD_WHITE : (i == 1 ? HUD_DIM : (lines[i].rfind("MORE IN:", 0) == 0 ? HUD_DIM : HUD_GREEN));
-        for (const std::string& w : wrapText(lines[i], 26)) out.push_back({w, col});
+        for (const std::string& w : wrapText(lines[i], 26)) out.push_back({w, col, i});
     }
-    const int h = (int)out.size() * 9 + 10, x0 = UW - 172, y0 = std::max(14, std::min(44, UH - 8 - h));   // R-437: its answers may lengthen it
+    const int ROWS = 18;   // (UH - 8 - 14 - 10) / 9: the panel from the top's 14 to 8 over the bottom
+    std::vector<Row> rows = out;
+    if ((int)out.size() > ROWS) {
+        size_t head = 0;
+        while (head < out.size() && out[head].line == 0) head++;
+        const int room = ROWS - (int)head - 1;   // the rows a page has under its name, over its page line
+        std::vector<size_t> starts{head};   // each page's first row, at the start of a line (a line longer than a page is cut)
+        for (size_t r = head, n = 0; r < out.size(); r++, n++) {
+            if ((int)n < room) continue;
+            size_t b = r;
+            while (b > starts.back() && out[b].line == out[b - 1].line) b--;
+            if (b == starts.back()) b = r;
+            starts.push_back(b); r = b; n = 0;
+        }
+        scope.sheetPages = (int)starts.size();
+        scope.sheetPage = std::min(scope.sheetPage, scope.sheetPages - 1);
+        const size_t a = starts[scope.sheetPage], b = scope.sheetPage + 1 < scope.sheetPages ? starts[scope.sheetPage + 1] : out.size();
+        rows.assign(out.begin(), out.begin() + (long)head);
+        rows.insert(rows.end(), out.begin() + (long)a, out.begin() + (long)b);
+        rows.push_back({fmt("PAGE %d/%d  TAB %s", scope.sheetPage + 1, scope.sheetPages, scope.sheetPage + 1 < scope.sheetPages ? "MORE" : "CLOSES"), HUD_DIM, lines.size()});
+    } else scope.sheetPages = 1, scope.sheetPage = 0;
+    const int h = (int)rows.size() * 9 + 10, x0 = UW - 172, y0 = std::max(14, std::min(44, UH - 8 - h));   // R-437: its answers may lengthen it
     drawPanel(canvas, x0, y0, UW - 8, y0 + h, rgb(0, 0, 0), 205, scopeColour());
-    for (size_t i = 0; i < out.size(); i++) drawText(canvas, x0 + 6, y0 + 6 + (int)i * 9, out[i].first.c_str(), out[i].second);
+    for (size_t i = 0; i < rows.size(); i++) {
+        if (rows[i].line == lines.size()) drawKeys(canvas, x0 + 6, y0 + 6 + (int)i * 9, rows[i].text, rows[i].col);
+        else drawText(canvas, x0 + 6, y0 + 6 + (int)i * 9, rows[i].text.c_str(), rows[i].col);
+    }
 }

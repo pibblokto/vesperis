@@ -305,7 +305,7 @@ void Game::renderProbeHUD(const ProbeRecord* rec, double cRec, double tt) {
         drawTextCentered(canvas, UW / 2, UH / 2 + 5,
                 fmt(rec ? "%d MIN %02d S - %s" : "%d MIN %02d S AFTER LAUNCH - %s", mins, secs, cause == 1 ? "HULL GAVE WAY" : (cause == 2 ? "OVERHEATED" : "SHIP LEFT")).c_str(),
                 fd);   // (a recording's clear of its depth bar)
-        drawTextShadow(canvas, 18, UH - 26, rec ? "SPACE PLAYS AGAIN  LEFT DEPTH  ESC GALLERY" : "ENTER/ESC CABIN  P PHOTO", fd, HUD_SHADOW);
+        drawKeysShadow(canvas, 18, UH - 26, rec ? "SPACE PLAYS AGAIN  LEFT DEPTH  ESC GALLERY" : "ENTER/ESC CABIN  P PHOTO", fd, HUD_SHADOW);
         drawCommonHUD(!rec);
         return;
     }
@@ -337,7 +337,7 @@ void Game::renderProbeHUD(const ProbeRecord* rec, double cRec, double tt) {
     drawTextShadow(canvas, 18, UH - 42, l2.c_str(), HUD_GREEN, HUD_SHADOW);
     drawTextShadow(canvas, 18, UH - 34, l3.c_str(), c3, HUD_SHADOW);
     const bool nameable = !probe.stormKey.empty() && c >= probeDescentStart();
-    drawTextShadow(canvas, 18, UH - 26, rec ? (nameable ? "ARROWS DEPTH  SPACE PAUSES  N NAMES  ESC BACK" : "ARROWS DEPTH  SPACE PAUSES  SHIFT FAST  ESC BACK")   // 49 characters at most from x 18
+    drawKeysShadow(canvas, 18, UH - 26, rec ? (nameable ? "ARROWS DEPTH  SPACE PAUSES  N NAMES  ESC BACK" : "ARROWS DEPTH  SPACE PAUSES  SHIFT FAST  ESC BACK")   // 49 characters at most from x 18
                                             : (nameable ? "N NAMES  SHIFT FAST  P PHOTO  ESC CABIN" : "MOUSE LOOKS  SHIFT FAST  P PHOTO  ESC CABIN"), fd, HUD_SHADOW);
     drawCommonHUD(!rec);
 }

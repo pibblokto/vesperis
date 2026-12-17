@@ -4,6 +4,8 @@
 #include <cstdlib>
 #include <sstream>
 #include <cmath>
+#include <cctype>
+#include <cstring>
 
 std::string fmt(const char* f, ...) {
     char buf[512];
@@ -13,6 +15,78 @@ std::string fmt(const char* f, ...) {
 void drawPanel(RGBCanvas& c, int x0, int y0, int x1, int y1, uint32_t fill, int alpha, uint32_t edge) {
     blendRectRGB(c, x0, y0, x1, y1, fill, alpha);
     drawRectRGB(c, x0, y0, x1, y1, edge);
+}
+
+// R-455: whether a word names a key: a letter or digit, a key's name, F1 to F12, a controller's button, or keys joined by / or +
+// ("UP/DOWN", "SHIFT+N", "1-6", "+/-")
+static bool keyName(const std::string& w) {
+    static const char* const NAMES[] = {"ENTER", "ESC", "TAB", "SPACE", "SHIFT", "CTRL", "ALT", "BKSP", "BACKSPACE", "DEL", "DELETE",
+                                        "HOME", "END", "PGUP", "PGDN", "ARROWS", "UP", "DOWN", "LEFT", "RIGHT", "WHEEL", "MOUSE", "CLICK",
+                                        "DIGITS", "LETTERS", "FN", "LB", "RB", "LT", "RT", "L3", "R3", "START", "SELECT", "D-PAD", "<-", "->"};
+    if (w.empty()) return false;
+    if (w.size() == 1) return std::isalnum((unsigned char)w[0]) || std::strchr("+-[]=,./;'\\`\x02\x03\x04\x05", w[0]);
+    if (w.find_first_not_of("\x02\x03\x04\x05") == std::string::npos) return true;   // the arrows' glyphs together
+    for (const char* n : NAMES) if (w == n) return true;
+    if (w[0] == 'F' && w.size() <= 3 && std::isdigit((unsigned char)w[1]) && (w.size() == 2 || std::isdigit((unsigned char)w[2]))) return atoi(w.c_str() + 1) >= 1 && atoi(w.c_str() + 1) <= 12;
+    if (w.size() == 3 && w[1] == '-' && std::isalnum((unsigned char)w[0]) && std::isalnum((unsigned char)w[2])) return true;   // a range: 1-6, 0-9
+    const size_t j = w.find_first_of("/+", 1);   // keys joined: each side a key
+    return j != std::string::npos && j + 1 < w.size() && keyName(w.substr(0, j)) && keyName(w.substr(j + 1));
+}
+
+// R-455: which letters of a line of keys and what they do are keys. The line is in parts two spaces apart ("ENTER OPEN  TAB PAGE"), and a
+// part's first word, when it names a key, is a key: with the words joined to it by / or +, AND or OR, a comma, or PAGE UP and PAGE DOWN. A
+// colon ends the keys ("ENTER: CONTINUE"). A prompt ("MICROSCOPE - E TO USE", "BUGGY HERE - E") has its keys after the dash alone.
+std::vector<char> keyLetters(const std::string& s) {
+    std::vector<char> key(s.size(), 0);
+    size_t dash = s.find(" - ");
+    while (dash != std::string::npos && (dash + 3 >= s.size() || s[dash + 3] == ' ')) dash = s.find(" - ", dash + 1);   // ("SPACE, -   ENTER OK": a key)
+    size_t i = dash == std::string::npos ? 0 : dash + 3;
+    while (i < s.size()) {
+        while (i < s.size() && s[i] == ' ') i++;
+        size_t end = s.find("  ", i);
+        if (dash != std::string::npos) end = std::min(end, s.find(" - ", i));
+        if (end == std::string::npos) end = s.size();
+        std::vector<std::pair<size_t, size_t>> words;   // the part's words
+        for (size_t a = i; a < end;) {
+            size_t b = s.find(' ', a);
+            if (b == std::string::npos || b > end) b = end;
+            if (b > a) words.push_back({a, b});
+            a = b + 1;
+        }
+        auto word = [&](size_t k) { return s.substr(words[k].first, words[k].second - words[k].first); };
+        auto joins = [&](size_t k) {   // a word that joins the keys either side of it
+            const std::string w = word(k);
+            return k > 0 && k + 1 < words.size() && (w == "/" || w == "+" || w == "AND" || w == "OR");
+        };
+        bool joined = true;   // the next word may still be a key
+        for (size_t k = 0; k < words.size() && joined; k++) {
+            std::string w = word(k);
+            bool comma = false, colon = false;
+            while (w.size() > 1 && (w.back() == ',' || w.back() == ':')) { (w.back() == ',' ? comma : colon) = true; w.pop_back(); }
+            const bool joiner = joins(k);
+            const bool page = w == "PAGE" && k + 1 < words.size() && (s.compare(words[k + 1].first, 2, "UP") == 0 || s.compare(words[k + 1].first, 4, "DOWN") == 0);
+            if (!joiner && !page && !keyName(w)) break;
+            if (!joiner) for (size_t c = 0; c < w.size(); c++) key[words[k].first + c] = 1;
+            joined = (joiner || page || comma || (k + 1 < words.size() && joins(k + 1))) && !colon;
+        }
+        i = end == s.size() ? end : end + (s.compare(end, 3, " - ") == 0 ? 3 : 2);
+    }
+    return key;
+}
+
+void drawKeys(RGBCanvas& c, int x, int y, const std::string& s, uint32_t col, uint32_t keyCol) {
+    const std::vector<char> key = keyLetters(s);
+    for (size_t a = 0; a < s.size();) {
+        size_t b = a;
+        while (b < s.size() && key[b] == key[a]) b++;
+        drawText(c, x + (int)a * FONT_ADV, y, s.substr(a, b - a).c_str(), key[a] ? keyCol : col);
+        a = b;
+    }
+}
+void drawKeysCentered(RGBCanvas& c, int cx, int y, const std::string& s, uint32_t col, uint32_t keyCol) { drawKeys(c, cx - textWidth(s.c_str()) / 2, y, s, col, keyCol); }
+void drawKeysShadow(RGBCanvas& c, int x, int y, const std::string& s, uint32_t col, uint32_t shadow, uint32_t keyCol) {
+    drawText(c, x + 1, y + 1, s.c_str(), shadow);
+    drawKeys(c, x, y, s, col, keyCol);
 }
 
 void warmthTyping(const Input& in, std::string& s, double now) {
@@ -77,18 +151,22 @@ std::vector<std::string> wrapText(const std::string& s, size_t width) {
     return out;
 }
 uint32_t HUD_GREEN = rgb(120, 230, 150), HUD_DIM = rgb(60, 120, 80), HUD_AMBER = rgb(240, 190, 90),
-         HUD_WHITE = rgb(230, 235, 240), HUD_RED = rgb(240, 90, 70), HUD_SHADOW = rgb(0, 0, 0), HUD_CYAN = rgb(110, 200, 230);
+         HUD_WHITE = rgb(230, 235, 240), HUD_RED = rgb(240, 90, 70), HUD_SHADOW = rgb(0, 0, 0), HUD_CYAN = rgb(110, 200, 230),
+         HUD_KEY = rgb(225, 240, 205);
 
 void setHudScheme(int scheme) {
     switch (scheme) {
         case 1:   // amber terminal
             HUD_GREEN = rgb(240, 180, 80); HUD_DIM = rgb(130, 90, 40); HUD_AMBER = rgb(255, 230, 150); HUD_CYAN = rgb(240, 210, 130); HUD_WHITE = rgb(255, 245, 220); HUD_RED = rgb(255, 90, 60);
+            HUD_KEY = rgb(255, 245, 220);
             break;
         case 2:   // cool white
             HUD_GREEN = rgb(220, 228, 235); HUD_DIM = rgb(110, 120, 135); HUD_AMBER = rgb(255, 240, 200); HUD_CYAN = rgb(160, 210, 240); HUD_WHITE = rgb(255, 255, 255); HUD_RED = rgb(255, 100, 90);
+            HUD_KEY = rgb(255, 205, 120);
             break;
         default:  // classic green
             HUD_GREEN = rgb(120, 230, 150); HUD_DIM = rgb(60, 120, 80); HUD_AMBER = rgb(240, 190, 90); HUD_CYAN = rgb(110, 200, 230); HUD_WHITE = rgb(230, 235, 240); HUD_RED = rgb(240, 90, 70);
+            HUD_KEY = rgb(225, 240, 205);
             break;
     }
     HUD_SHADOW = rgb(0, 0, 0);

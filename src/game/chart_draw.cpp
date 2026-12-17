@@ -812,10 +812,10 @@ void Game::renderChart() {
         const int bx0 = 100, bx1 = UW - 12;
         drawRectRGB(canvas, bx0, UH - 22, bx1, UH - 16, HUD_DIM);
         if (u > 0) fillRectRGB(canvas, bx0 + 1, UH - 21, bx0 + 1 + (int)((bx1 - bx0 - 2) * u), UH - 17, HUD_GREEN);
-        drawTextCentered(canvas, UW / 2, UH - 10, "ENTER SKIP  ESC STOP", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 10, "ENTER SKIP  ESC STOP", HUD_DIM);
     } else {
         drawText(canvas, 12, UH - 22, fmt("%d OF %d WORDS READ   LANGUAGE %d%% (%d SHARD%s)", read, (int)shardWords.size(), pct, n, n == 1 ? "" : "S").c_str(), HUD_GREEN);
-        drawTextCentered(canvas, UW / 2, UH - 10, held ? "O PUT DOWN  ENTER TARGET STAR  LEFT/RIGHT  ESC" : "O HOLD UP  ENTER TARGET STAR  LEFT/RIGHT  ESC", HUD_DIM);   // 50 and 49 characters
+        drawKeysCentered(canvas, UW / 2, UH - 10, held ? "O PUT DOWN  ENTER TARGET STAR  LEFT/RIGHT  ESC" : "O HOLD UP  ENTER TARGET STAR  LEFT/RIGHT  ESC", HUD_DIM);   // 50 and 49 characters
     }
 }
 

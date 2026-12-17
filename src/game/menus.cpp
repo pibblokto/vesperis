@@ -59,6 +59,8 @@ const RowList<SettingRow>& Game::settingRows() {
          [](Game&, S& s, int d) { s.shadingMode = (s.shadingMode + 3 + d) % 3; }},
         {"CRT SHADER", [](const S& s) { return onOff(s.crt); }, [](Game&, S& s, int) { s.crt = !s.crt; }},
         {"BLOOM", [](const S& s) { return onOff(s.bloom); }, [](Game&, S& s, int) { s.bloom = !s.bloom; }},
+        {"CAMERA EFFECT", [](const S& s) -> std::string { return s.cameraEffect == 0 ? "FULL" : (s.cameraEffect == 1 ? "SOFT" : "OFF"); },   // R-457
+         [](Game&, S& s, int d) { s.cameraEffect = (s.cameraEffect + 3 + d) % 3; }},
         {"SPRINT KEY", [](const S& s) -> std::string { return s.sprintToggle ? "TOGGLE" : "HOLD"; }, [](Game&, S& s, int) { s.sprintToggle = !s.sprintToggle; }},
         {"SPRINT SPEED", [](const S& s) { return fmt("X%.2f", s.sprintSpeed); }, [](Game&, S& s, int d) { s.sprintSpeed += 0.25 * d; }},
         {"SHIP VIEW", [](const S& s) -> std::string { return s.cabin ? "CABIN" : "COCKPIT"; }, [](Game&, S& s, int) { s.cabin = !s.cabin; }},
@@ -76,6 +78,8 @@ const RowList<SettingRow>& Game::settingRows() {
     return LIST;
 }
 
+namespace { constexpr int HELP_CREDITS = -1; }   // R-455: `helpPage` on the credits, which the title's C opens
+
 // the title: Enter goes on where the expedition was (B-432: the place the title was opened from, through its help and credits:
 // the ground, the capsule's way down or up, the probe's screen, else space), N begins afresh over a save, C the credits, H help,
 // Esc quits; the ship moves on the real clock meanwhile
@@ -83,7 +87,7 @@ void Game::updateTitle(const Input& in, double dt, double realDt) {
     titleYaw += realDt * 0.04;
     titleIdle += realDt; attractT += realDt;
     { bool any = std::fabs(in.mouseDx) + std::fabs(in.mouseDy) > 0; for (int k = 0; k < KEY_MAX && !any; k++) any = in.pressed[k]; if (any) titleIdle = 0; }
-    if (in.wasPressed(KEY_C) && !in.ctrl()) { returnState = GameState::TITLE; openScreen(GameState::HELP); helpPage = 2; }   // credits
+    if (in.wasPressed(KEY_C) && !in.ctrl()) { returnState = GameState::TITLE; openScreen(GameState::HELP); helpPage = HELP_CREDITS; }   // credits
     updateShipMotion(realDt);
     if (enterKey(in)) {
         const GameState at = openedFrom[(int)GameState::TITLE];
@@ -103,19 +107,108 @@ void Game::titlePad(PadMenu& m) const {
     m.item("HELP", KEY_H); m.item("CREDITS", KEY_C); m.item("QUIT", KEY_ESCAPE);
 }
 
-// U-05: help opens on the page of the scene it is over (the ground's, else the ship's); the credits turn to theirs
-void Game::helpEnter() { helpPage = returnState == GameState::SURFACE ? 1 : 0; }
+// R-455: help's pages, a row a key: the key and what it does, a heading, or a note (`HELP_PAGES`)
+namespace {
+enum HelpKind { HK_KEY = 0, HK_HEAD, HK_NOTE, HK_LINE };   // a key and what it does; a heading; a note; a label and a line of keys
+struct HelpRow { const char* key; const char* what; int kind; };
+struct HelpPage { const char* title; const HelpRow* rows; int count; };
+constexpr HelpRow HELP_ABOARD[] = {
+    {"MOUSE", "LOOK AROUND", HK_KEY}, {"W A S D", "WALK", HK_KEY}, {"SHIFT", "RUN", HK_KEY},
+    {"E", "USE A CONSOLE, SCREEN OR DEVICE", HK_KEY}, {"PGUP / PGDN", "LIFT TO OBSERVATORY, BACK TO BRIDGE", HK_KEY},
+    {"U", "CABIN LIGHTS", HK_KEY}, {"Y", "GLASS HULL", HK_KEY}, {"ARROWS", "TURN THE SHIP", HK_KEY},
+    {"M", "STAR MAP (TAB THERE: GALAXY)", HK_KEY}, {"G", "GUIDE: NAMES, TARGETS, CATALOGUE", HK_KEY},
+    {"J", "EXPEDITION LOG", HK_KEY}};
+constexpr HelpRow HELP_FLIGHT[] = {
+    {"R", "AIM AT A STAR: N NEXT, ENTER LOCKS", HK_KEY}, {"R, DIGITS", "JUMP THAT MANY LIGHT YEARS: ENTER", HK_KEY},
+    {"V", "VIMANA FLIGHT TO REMOTE TARGET", HK_KEY}, {"L / CLICK", "LOCAL TARGET: BODIES, THEN BELTS", HK_KEY},
+    {"TAB", "ANALYZER: BODIES AND BELTS", HK_KEY}, {"ENTER", "FINE APPROACH TO LOCAL TARGET", HK_KEY},
+    {"X", "CENTRE ON LOCAL TARGET", HK_KEY}, {"O", "IN ORBIT: SYNCHRONOUS OR FIXED", HK_KEY},
+    {"SHIFT+ARROWS", "IN ORBIT: ROUND THE WORLD", HK_KEY}, {"B", "RADAR: HOLD A RISE, ENTER FLIES", HK_KEY},
+    {"Z", "TELESCOPE", HK_KEY}, {"F", "FIELD AMPLIFIER", HK_KEY}, {"C", "CAPSULE DOWN (A GIANT: PROBE)", HK_KEY}};
+constexpr HelpRow HELP_FOOT[] = {
+    {"MOUSE", "LOOK AROUND", HK_KEY}, {"W A S D", "WALK", HK_KEY}, {"SHIFT", "SPRINT (USES STAMINA)", HK_KEY},
+    {"SPACE", "JUMP, HOLD IN THE AIR: JETPACK", HK_KEY}, {"C", "CROUCH", HK_KEY}, {"Z (HOLD)", "STAND TALL", HK_KEY},
+    {"CTRL", "DIVE WHEN SWIMMING", HK_KEY}, {"1-9 / 0", "AUTOWALK SPEED / STOP", HK_KEY},
+    {"E", "TAKE, GET IN, BOARD THE CAPSULE", HK_KEY}, {"Q", "BOARD THE CAPSULE", HK_KEY}, {"K", "CALL THE CAPSULE", HK_KEY},
+    {"B / F", "NEW BUGGY / DRONE AT THE CAPSULE", HK_KEY}};
+constexpr HelpRow HELP_TOOLS[] = {
+    {"N", "SECTOR MAP", HK_KEY}, {"SHIFT+N", "NAME THE ANIMAL AIMED AT", HK_KEY}, {"M", "WAYPOINT AT CROSSHAIR, OR CLEAR", HK_KEY},
+    {"L", "MARK A PLACE", HK_KEY}, {"R", "SCANNER MODE", HK_KEY}, {"SHIFT+R", "SCANNER: MARKED PLACES OUT OR IN", HK_KEY},
+    {"X", "SHOW CREATURES NEARBY", HK_KEY}, {"TAB", "READINGS: TIME, SUN, AIR, GROUND", HK_KEY}, {"V", "VISION MODES", HK_KEY},
+    {"U", "LAMP", HK_KEY}, {"SHIFT+U", "ULTRAVIOLET LAMP", HK_KEY}, {"O", "TAKE A SAMPLE (8 VIALS)", HK_KEY},
+    {"SHIFT+O", "ACTIVITY VISION", HK_KEY}};
+constexpr HelpRow HELP_VEHICLES[] = {
+    {"BUGGY", "", HK_HEAD}, {"W / S", "DRIVE", HK_KEY}, {"A / D", "STEER", HK_KEY}, {"SPACE", "BRAKE", HK_KEY},
+    {"DRONE", "", HK_HEAD}, {"SPACE", "LIFT OFF, CLIMB", HK_KEY}, {"SHIFT", "DESCEND, LAND", HK_KEY}, {"W / S", "THRUST", HK_KEY},
+    {"A / D", "TURN", HK_KEY}, {"BOTH", "", HK_HEAD}, {"MOUSE", "PAN THE NOSE CAMERA 70 DEG", HK_KEY},
+    {"V", "NOSE CAMERA OR OUTSIDE VIEW", HK_KEY}, {"E", "GET OUT", HK_KEY}, {"", "SETTINGS > CAMERA EFFECT SOFTENS THE NOSE CAMERA", HK_NOTE}};
+constexpr HelpRow HELP_LAB[] = {
+    {"O", "ON FOOT: TAKE A SAMPLE INTO A VIAL", HK_KEY}, {"E", "ABOARD: USE A LAB DEVICE", HK_KEY},
+    {"TAB", "MICROSCOPE: SHEET OF CELL AIMED AT", HK_KEY}, {"G", "GUIDE > CATALOGUE: LIFE YOU SAW", HK_KEY}, {"", "", HK_NOTE},
+    {"", "LAB DEVICES: MICROSCOPE, INCUBATOR, SEQUENCER,", HK_NOTE}, {"", "GENE EDITOR, TREE OF KIN. DRONE BAY IN HANGAR.", HK_NOTE},
+    {"", "EACH SHOWS ITS KEYS ALONG THE BOTTOM.", HK_NOTE}, {"", "", HK_NOTE},
+    {"", "THE CATALOGUE KEEPS EVERY SPECIES YOU SAW UNDER", HK_NOTE}, {"", "THE MICROSCOPE AND EVERY ANIMAL YOU SAW ON FOOT.", HK_NOTE}};
+constexpr HelpRow HELP_ANYWHERE[] = {
+    {"H OR F1", "HELP", HK_KEY}, {"I OR F2", "DATA SHEET", HK_KEY}, {"CTRL+S OR F5", "SAVE", HK_KEY}, {"CTRL+L OR F9", "LOAD", HK_KEY},
+    {"CTRL+K OR F10", "SCANLINES ON OR OFF", HK_KEY}, {"CTRL+F OR F11", "FULLSCREEN (ALT+ENTER TOO)", HK_KEY},
+    {"P OR F12", "SCREENSHOT", HK_KEY}, {"T", "TIME WARP, X10 A PRESS", HK_KEY}, {"CTRL+T", "ALMANAC", HK_KEY},
+    {"CTRL+P", "PHOTO MODE", HK_KEY}, {"CTRL+SHIFT+P", "PANORAMA", HK_KEY}, {"CTRL+R", "RECORD FRAMES", HK_KEY},
+    {"ESC", "MENU AND SETTINGS", HK_KEY}, {"", "ON A MAC, HOLD FN FOR F1 TO F12.", HK_NOTE}};
+constexpr HelpRow HELP_PAD[] = {
+    {"Y", "COMMAND MENU: EVERY ACTION, ANY KEY", HK_KEY}, {"START", "MENU", HK_KEY}, {"SELECT", "TAB", HK_KEY},
+    {"D-PAD", "ARROWS", HK_KEY}, {"RIGHT STICK", "LOOK AROUND", HK_KEY}, {"LEFT STICK", "WALK, FLY, DRIVE, ARROWS IN MENUS", HK_KEY},
+    {"SCREENS", "A ENTER  B BACK  X SPACE", HK_LINE}, {"", "LB/RB PAGES  LT/RT ZOOM  L3 SHIFT", HK_LINE},
+    {"TEXT", "A TYPES  X DELETES  Y SPACE", HK_LINE}, {"", "START DONE", HK_LINE}, {"MAPS", "STICKS MOVE CURSOR  LT/RT ZOOM", HK_LINE},
+    {"PLAYING", "A X LB RB LT RT L3 R3: NOTES 1 TO 8", HK_NOTE},
+    {"", "SETTINGS > CONTROLS: EACH BUTTON OF A CONTROLLER.", HK_NOTE}, {"", "GAMECONTROLLERDB.TXT BESIDE THE GAME: NEW LAYOUTS.", HK_NOTE}};
+constexpr HelpRow HELP_PAD_PLAY[] = {
+    {"SHIP", "A APPROACH, LOCK  B LEAVE AIM", HK_LINE}, {"", "X USE  LT TARGET  L3 AIM  R3 CENTRE", HK_LINE},
+    {"", "LB/RB ROOF, ZOOM, GAIN", HK_LINE}, {"", "RT+D-PAD ORBIT", HK_LINE},
+    {"ON FOOT", "A JUMP  B CROUCH  X USE", HK_LINE}, {"", "LT STAND TALL  RT SPRINT  LB MAP", HK_LINE}, {"", "RB SCANNER  R3 VISION", HK_LINE},
+    {"BUGGY", "RT/LT DRIVE  A BRAKE  B VIEW  X OUT", HK_LINE},
+    {"DRONE", "A/RT CLIMB  B/LT DESCEND", HK_LINE}, {"", "X OUT  R3 VIEW", HK_LINE}, {"PROBE", "A CHUTE  B CABIN  X CENTRE  RT FAST", HK_LINE}};
+template <int N> constexpr HelpPage helpPageOf(const char* title, const HelpRow (&rows)[N]) { return {title, rows, N}; }
+constexpr HelpPage HELP_PAGES[] = {
+    helpPageOf("ABOARD THE STARDRIFTER", HELP_ABOARD), helpPageOf("FLIGHT", HELP_FLIGHT), helpPageOf("ON FOOT", HELP_FOOT),
+    helpPageOf("ON FOOT: LOOKING AND TOOLS", HELP_TOOLS), helpPageOf("BUGGY AND DRONE", HELP_VEHICLES), helpPageOf("LABORATORY", HELP_LAB),
+    helpPageOf("KEYS THAT WORK ANYWHERE", HELP_ANYWHERE), helpPageOf("CONTROLLER", HELP_PAD), helpPageOf("CONTROLLER IN PLAY", HELP_PAD_PLAY)};
+constexpr int HELP_PAGE_COUNT = (int)(sizeof(HELP_PAGES) / sizeof(HELP_PAGES[0]));
+constexpr int HELP_KEY_X = 10, HELP_WHAT_X = 100, HELP_TOP = 24, HELP_ROW = 11;
+// every page fits the frame: 14 rows at most, a key of 14 letters, what it does in 35 (a note with no key 50), over the bottom line
+constexpr int helpLen(const char* s) { return *s ? 1 + helpLen(s + 1) : 0; }
+constexpr bool helpFits(const HelpPage& P) {
+    if (P.count > 14 || HELP_TOP + (P.count - 1) * HELP_ROW + FONT_H >= UH - 12) return false;
+    for (int i = 0; i < P.count; i++) {
+        const HelpRow& r = P.rows[i];
+        const int key = helpLen(r.key), what = helpLen(r.what);
+        if (key > 14 || (key == 0 && r.kind == HK_NOTE ? HELP_KEY_X : HELP_WHAT_X) + what * FONT_ADV > UW - 8) return false;
+    }
+    return true;
+}
+constexpr bool helpAllFit() { for (const HelpPage& P : HELP_PAGES) if (!helpFits(P)) return false; return true; }
+static_assert(helpAllFit(), "a help page runs past the frame");
+}   // namespace
 
-// help: Space turns its pages (not the credits'), any other key closes it
+// U-05: help opens on the page of the scene it is over (R-455: a vehicle's, on foot, else aboard, the flight's in the cockpit); the
+// credits turn to theirs
+void Game::helpEnter() {
+    if (returnState == GameState::SURFACE) helpPage = surf.inVehicle() ? 4 : 2;
+    else helpPage = settings.cabin ? 0 : 1;
+}
+
+// help: Space, Right and Page Down turn its pages on, Left and Page Up back (not the credits'); any other key closes it
 void Game::updateHelp(const Input& in, double dt, double realDt) {
     bool any = false;
     for (int k = 0; k < KEY_MAX; k++) if (in.pressed[k]) any = true;
-    if (in.wasPressed(KEY_SPACE) && helpPage != 2) helpPage = helpPage == 0 ? 1 : (helpPage == 1 ? 3 : 0);   // the ship, the surface, the controller
+    const bool on = in.wasPressed(KEY_SPACE) || in.wasPressed(KEY_RIGHT) || in.wasPressed(KEY_PAGE_DOWN), back = in.wasPressed(KEY_LEFT) || in.wasPressed(KEY_PAGE_UP);
+    if ((on || back) && helpPage != HELP_CREDITS) { helpPage = (helpPage + (on ? 1 : HELP_PAGE_COUNT - 1)) % HELP_PAGE_COUNT; audio.beep = BEEP_UI; }
     else if (any) closeScreen();
 }
 
 // U-04: help's commands (the controller's first page)
-void Game::helpPad(PadMenu& m) const { m.title = "HELP"; m.item("NEXT PAGE", KEY_SPACE); m.item("CLOSE", KEY_ESCAPE); }
+void Game::helpPad(PadMenu& m) const {
+    m.title = "HELP"; m.item("NEXT PAGE", KEY_SPACE); m.item("PAGE BEFORE", KEY_LEFT); m.item("CLOSE", KEY_ESCAPE);
+}
 
 void Game::menuEnter() { menuSel = 0; }   // U-05: the Esc menu opens on its first row
 
@@ -135,91 +228,43 @@ void Game::renderTitle() {
     drawTextCentered(canvas, UW / 2 + 2, 42, "VESPERIS", rgb(20, 40, 30), 4);
     drawTextCentered(canvas, UW / 2, 40, "VESPERIS", HUD_GREEN, 4);
     if (padInUse()) {   // R-418: a controller's own buttons
-        drawTextCentered(canvas, UW / 2, 100, hasSave ? "A: CONTINUE      Y: NEW EXPEDITION, HELP, QUIT" : "A: BEGIN EXPEDITION      Y: HELP, QUIT", HUD_AMBER);
+        drawKeysCentered(canvas, UW / 2, 100, hasSave ? "A: CONTINUE      Y: NEW EXPEDITION, HELP, QUIT" : "A: BEGIN EXPEDITION      Y: HELP, QUIT", HUD_AMBER);
         return;
     }
-    drawTextCentered(canvas, UW / 2, 100, hasSave ? "ENTER: CONTINUE      N: NEW EXPEDITION" : "ENTER: BEGIN EXPEDITION", HUD_AMBER);
-    drawTextCentered(canvas, UW / 2, 112, "H: HELP     C: CREDITS     ESC: QUIT", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, 100, hasSave ? "ENTER: CONTINUE      N: NEW EXPEDITION" : "ENTER: BEGIN EXPEDITION", HUD_AMBER);
+    drawKeysCentered(canvas, UW / 2, 112, "H: HELP     C: CREDITS     ESC: QUIT", HUD_DIM);
 }
 
 void Game::renderHelp() {
-    blendRectRGB(canvas, 0, 0, UW - 1, UH - 1, rgb(0, 0, 0), helpPage == 2 ? 245 : 200);
-    static const char* const page0[] = {
-        "STARDRIFTER - FLIGHT CONTROL", "",
-        "MOUSE LOOKS, W A S D WALK IN CABIN, ARROWS TURN",
-        "SHIP. E USES CONSOLES, SCREENS, DECODER, CASE,",
-        "DRONES, LAB DEVICES AND CAPSULE",   // C-18: the drone bay; Z-04, Z-05: the microscope, the incubator
-        "U LIGHT  Y GLASS HULL  PGUP/PGDN ROOF DECK",
-        "R             AIM AT A STAR: N NEXT, ENTER LOCKS",
-        "R, DIGITS, ENTER  JUMP THAT MANY LY ALONG AIM",
-        "V             VIMANA FLIGHT TO REMOTE TARGET",
-        "L / CLICK     LOCAL TARGET: BODIES, THEN BELTS",
-        "TAB           ANALYZER: BODIES AND BELTS",
-        "ENTER         FINE APPROACH TO LOCAL TARGET",
-        "X  CENTER ON TARGET   Z  TELESCOPE   F  FIELD AMP.",
-        "B             RADAR: HOLD A RISE, ENTER FLIES",
-        "O  ORBIT / CHASE   SHIFT+ARROWS  ROUND THE WORLD",
-        "G GUIDE  M MAP, TAB GALAXY  J LOG  C CAPSULE/PROBE",
-        "I  DATA SHEET  T  TIME WARP  CTRL+T  ALMANAC",
-        "CTRL+S / L    SAVE / LOAD         P  SCREENSHOT",
-        "CTRL+K / F    SCANLINES / FULLSCREEN   ESC MENU",
-        "F1 F2 F5 F9 F10 F11 F12 DO THE SAME (MAC: HOLD FN)",
-        "PAGE 1/3 - SPACE: NEXT PAGE, ANY OTHER KEY: CLOSE"};
-    static const char* const page1[] = {
-        "SURFACE EXPLORATION", "",
-        "MOUSE         LOOK AROUND",
-        "W A S D       WALK   SHIFT SPRINT (STAMINA)",
-        "SPACE         JUMP; HOLD IN AIR: JETPACK",
-        "1-9 / 0       AUTOWALK SPEED / STOP    C CROUCH",
-        "Z (HOLD)      STAND TALL    CTRL (SWIMMING) DIVE",
-        "B / F         A (NEW) BUGGY / DRONE AT CAPSULE",
-        "E             IN/OUT, TAKE, CAPSULE (Q TOO)",
-        "  BUGGY: W/S DRIVE  A/D STEER  SPACE BRAKE  V VIEW",
-        "  DRONE: SPACE LIFTS OFF  W/S THRUST  A/D TURN",
-        "         SPACE / SHIFT CLIMB, DESCEND, LAND  V VIEW",
-        "  MOUSE PANS NOSE CAMERA 70 DEG",
-        "M WAYPOINT  L MARK  U LAMP  K CALL CAPSULE",   // Z-04: one line (Z-03's pushed the footer off the page)
-        "R / SHIFT+R   SCANNER MODE / MARKED OUT OR IN",
-        "O SAMPLE (8 VIALS)  SHIFT+O ACTIVITY  SHIFT+U UV",   // Z-03; R-434: the activity vision
-        "N             MAP, OR NAMES THE ANIMAL AIMED AT",   // J-07: the map's own keys on its footer
-        "TAB           READINGS: TIME, SUN, AIR, GROUND",
-        "I (F2)  DATA  T  TIME WARP  CTRL+T  ALMANAC",
-        "CTRL+S  SAVE  P PHOTO  G GUIDE  H HELP  ESC MENU",
-        "PAGE 2/3 - SPACE: NEXT PAGE, OTHER KEYS: CLOSE"};
-    static const char* const page3[] = {   // the controller
-        "CONTROLLER", "",
-        "Y          COMMANDS: EVERY ACTION HERE, ANY KEY",
-        "START MENU  SELECT TAB  D-PAD ARROWS  R STICK LOOKS",
-        "SCREENS   A ENTER  B BACK  X SPACE  LB/RB PAGES",
-        "          LT/RT ZOOM  L3 SHIFT  LEFT STICK ARROWS",
-        "SHIP      A APPROACH, LOCK  B LEAVE AIM/RADAR",
-        "          X USE  LT TARGET  L3 AIM  R3 CENTRE",
-        "          LB/RB ROOF, ZOOM, GAIN  RT+D-PAD ORBIT",
-        "ON FOOT   A JUMP  B CROUCH  X USE  LT STAND TALL",
-        "          RT SPRINT  LB MAP  RB SCANNER  R3 VISION",
-        "BUGGY     RT/LT DRIVE  A BRAKE  B VIEW  X OUT",
-        "DRONE     A/RT CLIMB  B/LT DESCEND  X OUT  R3 VIEW",
-        "PROBE     A CHUTE  B CABIN  X CENTRE  RT FAST",
-        "PLAYING   A X LB RB LT RT L3 R3: NOTES 1-8",
-        "TEXT      A TYPES  X DELETES  Y SPACE  START DONE",
-        "MAPS      STICKS MOVE CURSOR, LT/RT ZOOM",
-        "SETTINGS > CONTROLS: EACH BUTTON OF A CONTROLLER",
-        "GAMECONTROLLERDB.TXT BESIDE THE GAME: NEW LAYOUTS", "",
-        "PAGE 3/3 - SPACE: FIRST PAGE, OTHER KEYS: CLOSE"};
-    static const char* const page2[] = {
-        "CREDITS", "",
-        "VESPERIS",
-        "VIBE CODED. HEAVILY INSPIRED BY NOCTIS IV",
-        "BY ALESSANDRO GHIGNOLA (2001).", "",
-        "C++ AND RAYLIB.", "",
-        "ANY KEY: BACK"};
-    const char* const* page = helpPage == 0 ? page0 : (helpPage == 1 ? page1 : (helpPage == 3 ? page3 : page2));
-    int n = helpPage == 0 ? (int)(sizeof(page0) / sizeof(page0[0]))
-                          : (helpPage == 1 ? (int)(sizeof(page1) / sizeof(page1[0])) : (helpPage == 3 ? (int)(sizeof(page3) / sizeof(page3[0])) : (int)(sizeof(page2) / sizeof(page2[0]))));
-    for (int i = 0; i < n; i++) {
-        if (!page[i][0]) continue;
-        drawText(canvas, 10, 8 + i * 9, page[i], i == 0 ? HUD_AMBER : (i == n - 1 ? HUD_DIM : HUD_GREEN));
+    blendRectRGB(canvas, 0, 0, UW - 1, UH - 1, rgb(0, 0, 0), helpPage == HELP_CREDITS ? 245 : 215);
+    if (helpPage == HELP_CREDITS) {
+        static const char* const credits[] = {
+            "CREDITS", "",
+            "VESPERIS",
+            "VIBE CODED. HEAVILY INSPIRED BY NOCTIS IV",
+            "BY ALESSANDRO GHIGNOLA (2001).", "",
+            "C++ AND RAYLIB."};
+        const int n = (int)(sizeof(credits) / sizeof(credits[0]));
+        for (int i = 0; i < n; i++) if (credits[i][0]) drawText(canvas, 10, 8 + i * 9, credits[i], i == 0 ? HUD_AMBER : HUD_GREEN);
+        drawText(canvas, 10, 8 + (n + 1) * 9, "ANY KEY: BACK", HUD_DIM);
+        return;
     }
+    const HelpPage& P = HELP_PAGES[std::max(0, std::min(HELP_PAGE_COUNT - 1, helpPage))];
+    drawText(canvas, HELP_KEY_X, 8, P.title, HUD_AMBER);
+    const std::string num = fmt("%d/%d", helpPage + 1, HELP_PAGE_COUNT);
+    drawText(canvas, UW - 10 - textWidth(num.c_str()), 8, num.c_str(), HUD_DIM);
+    drawLineRGB(canvas, HELP_KEY_X, 18, UW - 10, 18, HUD_DIM);
+    for (int i = 0; i < P.count; i++) {
+        const HelpRow& r = P.rows[i];
+        const int y = HELP_TOP + i * HELP_ROW;
+        switch (r.kind) {
+            case HK_KEY: drawText(canvas, HELP_KEY_X, y, r.key, HUD_KEY); drawText(canvas, HELP_WHAT_X, y, r.what, HUD_GREEN); break;
+            case HK_HEAD: drawText(canvas, HELP_KEY_X, y, r.key, HUD_AMBER); break;
+            case HK_NOTE: drawText(canvas, HELP_KEY_X, y, r.key, HUD_AMBER); drawText(canvas, r.key[0] ? HELP_WHAT_X : HELP_KEY_X, y, r.what, HUD_DIM); break;
+            case HK_LINE: drawText(canvas, HELP_KEY_X, y, r.key, HUD_AMBER); drawKeys(canvas, HELP_WHAT_X, y, r.what, HUD_GREEN); break;
+        }
+    }
+    drawKeysCentered(canvas, UW / 2, UH - 12, "SPACE NEXT  LEFT BACK  OTHER KEYS CLOSE", HUD_DIM);
 }
 
 void Game::renderMenu() {
@@ -234,7 +279,7 @@ void Game::renderMenu() {
         drawTextCentered(canvas, UW / 2, y, m.row[i].label, i == menuSel ? HUD_WHITE : HUD_GREEN);
         if (i == menuSel) drawText(canvas, UW / 2 - 60, y, ">", HUD_AMBER);
     }
-    drawTextCentered(canvas, UW / 2, bottom - 20, "ARROWS + ENTER", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 20, "ARROWS + ENTER", HUD_DIM);
     drawTextCentered(canvas, UW / 2, bottom - 10, "VESPERIS", rgb(50, 80, 60));
 }
 
@@ -292,7 +337,7 @@ void Game::renderKeysScreen() {
         drawText(canvas, x + 96, y, v.c_str(), (sel && keysCapture) ? HUD_AMBER : (sel ? HUD_WHITE : HUD_CYAN));
         if (sel) drawText(canvas, x - 6, y, ">", HUD_AMBER);
     }
-    drawTextCentered(canvas, UW / 2, bottom - 18, keysCapture ? "PRESS A KEY FOR THIS ACTION (ESC CANCELS)" : "ENTER REBIND  BACKSPACE RESET  TAB CONTROLLER  ESC SAVE", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 18, keysCapture ? "PRESS A KEY FOR THIS ACTION (ESC CANCELS)" : "ENTER REBIND  BACKSPACE RESET  TAB CONTROLLER  ESC SAVE", HUD_DIM);
     drawTextCentered(canvas, UW / 2, bottom - 10, "SAVED TO VESPERIS_KEYS.TXT NEXT TO THE GAME", HUD_DIM);
 }
 
@@ -318,9 +363,10 @@ void Game::updateSettingsScreen(const Input& in, double dt, double realDt) {
 
 void Game::renderSettings() {
     const RowList<SettingRow>& rows = settingRows();
-    const int top = 6, bottom = UH - 6, itemY0 = top + 14, rowH = 8;   // the rows and BACK at an 8 px pitch, to fit 200 pixel rows (M6-01)
+    // the rows and BACK at an 8 px pitch, to fit 200 pixel rows (M6-01; R-457's row took the margins in to 2 px)
+    const int top = 2, bottom = UH - 2, itemY0 = top + 13, rowH = 8;
     drawPanel(canvas, 30, top, UW - 30, bottom, rgb(0, 0, 0), 215);
-    drawTextCentered(canvas, UW / 2, top + 8, "SETTINGS", HUD_AMBER);
+    drawTextCentered(canvas, UW / 2, top + 3, "SETTINGS", HUD_AMBER);
     for (int i = 0; i <= rows.count; i++) {
         int y = itemY0 + i * rowH;
         bool sel = i == settingsSel;
@@ -331,5 +377,5 @@ void Game::renderSettings() {
         drawText(canvas, vx, y, v.c_str(), sel ? HUD_WHITE : HUD_GREEN);
         if (sel) { drawText(canvas, vx - 12, y, "<", HUD_AMBER); drawText(canvas, UW - 40, y, ">", HUD_AMBER); drawText(canvas, 34, y, ">", HUD_AMBER); }
     }
-    drawTextCentered(canvas, UW / 2, bottom - 12, "UP/DOWN SELECT  LEFT/RIGHT CHANGE  ESC BACK", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, bottom - 10, "UP/DOWN SELECT  LEFT/RIGHT CHANGE  ESC BACK", HUD_DIM);
 }

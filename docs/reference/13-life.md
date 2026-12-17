@@ -306,7 +306,8 @@ cardinal curve's, `cardinalRate`, against the vial's warmth's: its species' spee
 (`PaceClock`: the slide's till the stage is set, then a table through each easing; `Specimen::clock` carries it to the pose). Every copy of
 a kind that turns to light or food (`TX_LIGHT`, `TX_FOOD`), within its reach (four radii of the spot, or what it swims in 25 s, to twelve),
 runs to a point of the crowd it joins (packed to twice the spot's radius) as it senses it: the light at once, the food as its scent's front
-reaches it (a diffusion of 1,000 um2/s); its wander narrowed as it goes (`Specimen::wander`, its heading turned by its drift `vx`, `vy`). A
+reaches it (a diffusion of 1,000 um2/s); its wander narrowed as it goes (`Specimen::wander`, its heading turned by its drift `vx`, `vy`).
+A narrowed wander is the whole one scaled down: its pace stays the one its whole radius sets (B-508). A
 swimmer of the dark (of soil, silt, a vent, rock or a plume, no light-feeder) inside a spot swims out past its edge; an eater beside a
 spot on living light-feeders is drawn to them from ten seconds on (Engelmann 1882). A magnetotactic one answers the field alone: it swims
 along it from the magnet's coming, a U-turn of 1.6 s at each turn (its side alternating, so its sideways steps cancel), let go when the
@@ -344,6 +345,8 @@ Tab shows the sheet of the species under the crosshair: its name (UNNAMED, or th
 world (or UNKNOWN), then only what was seen (a spore's coat, a fossil's outline, or the cell's form, colour, motion, flagella, DNA and
 wall, the forms it was seen as; R-437, what it answered: TO LIGHT, TO FOOD, TO THE FIELD, or NO ANSWER SEEN, and WARMTH, the stage's
 warmths it was seen moving and still at and its stress's, the guide's `answers` line after the sheets) and the ways that would show more.
+A sheet longer than the frame (18 rows) goes on pages: the name on each, `PAGE 1/2  TAB MORE` under it, and Tab turns the page, then
+closes the sheet after the last (B-509).
 `P` takes a micrograph to the gallery (the photograph's key, its caption the way, the magnification, the species and the vial).
 
 ## The incubator (`life/cultures.h`, `game/incubator.cpp`)
@@ -671,7 +674,7 @@ world's own species was read; then NOT YET SEQUENCED, the other animals last). E
 `sheetLinesOf`) beside its form drawn live: one specimen in a framebuffer of its own (every bank its way's), the view following it, still
 but for its jiggle where its motion was never seen, a scale bar under it. V the next way it was seen in (the light ways on any slide, the
 dark field its flagella, the glow its DNA, the electron its wall; a fossil's the section), Up and Down the next species; N names the one
-chosen (`TEXT_SPECIES`), on the list or its sheet. Its worlds are drawn as it opens (`LabSystems`), the names read as it draws.
+chosen (`TEXT_SPECIES`), on the list or its sheet. A sheet longer than its column goes on pages, which Tab turns (B-509). Its worlds are drawn as it opens (`LabSystems`), the names read as it draws.
 J-12: by world, the animals seen on a world follow its species (their words or names and the marks the ground showed: GONE, DYING,
 CHANGED), each with a sheet in words, and N names one (`TEXT_ANIMAL`). On a seeded world the head names its made kind, the natives a line
 drove out read DIED OUT and the lines found wild there follow them, SEEDED (`14-seeded-worlds.md`, "The record"). A species gone from its

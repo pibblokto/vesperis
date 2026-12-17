@@ -102,6 +102,7 @@ struct MicroscopeState {
     bool tracking = false; SlideRef track;
     bool sheet = false;           // Tab: the sheet of the species under the crosshair
     int sheetSpecies = -1;        // its species (in the world's list)
+    int sheetPage = 0, sheetPages = 1;   // B-509: the page of a sheet too long for the frame (Tab turns it), and how many it has as drawn
     // the frame's: its specimens and what each is, the one under the crosshair (-1 none)
     std::vector<Specimen> shown; std::vector<SlideRef> refs;
     int under = -1;
@@ -381,6 +382,7 @@ struct CatalogueState {
     int sel = 0, top = 0;         // the row chosen (a species', never a head) and the list's first shown
     int seeing = WS_BRIGHT;       // the sheet's form's way of seeing (V: the next of those it was seen in)
     double t0 = 0;                // its form's clock began (the real clock)
+    int sheetPage = 0, sheetPages = 1;   // B-509: the page of a sheet longer than its column (Tab turns it), and how many it has as drawn
     std::vector<CatalogueRow> rows;
     std::map<std::string, CatalogueWorld> worlds;   // by body key
     std::map<std::string, CatalogueWild> wilds;     // J-12: by their records' keys

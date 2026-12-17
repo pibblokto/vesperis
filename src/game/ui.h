@@ -33,10 +33,16 @@ bool menuStep(const Input& in, int& sel, int n, bool sideways = false);
 // and white (Y-02: the gene editor's letters too)
 uint32_t letterDye(char c, float k = 1);
 // HUD colours; `setHudScheme` (M6-01) picks the classic green, amber or a cool white scheme
-extern uint32_t HUD_GREEN, HUD_DIM, HUD_AMBER, HUD_WHITE, HUD_RED, HUD_SHADOW, HUD_CYAN;
+extern uint32_t HUD_GREEN, HUD_DIM, HUD_AMBER, HUD_WHITE, HUD_RED, HUD_SHADOW, HUD_CYAN, HUD_KEY;
 void setHudScheme(int scheme);
 // a screen's panel: `fill` blended at `alpha` (0..255) over x0..x1 by y0..y1 (inclusive), its edge drawn round the same box
 void drawPanel(RGBCanvas& c, int x0, int y0, int x1, int y1, uint32_t fill, int alpha, uint32_t edge = HUD_DIM);
+// R-455: a line of keys and what they do ("ENTER OPEN  TAB PAGE  ESC BACK"), each part's key in `keyCol` and the rest in `col`; which letters
+// are keys (`keyLetters`: 1 a key's)
+std::vector<char> keyLetters(const std::string& s);
+void drawKeys(RGBCanvas& c, int x, int y, const std::string& s, uint32_t col, uint32_t keyCol = HUD_KEY);
+void drawKeysCentered(RGBCanvas& c, int cx, int y, const std::string& s, uint32_t col, uint32_t keyCol = HUD_KEY);
+void drawKeysShadow(RGBCanvas& c, int x, int y, const std::string& s, uint32_t col, uint32_t shadow, uint32_t keyCol = HUD_KEY);
 
 // Key twins (B-002): every F-key function has a letter or control-key alternative.
 inline bool helpKey(const Input& in) { return in.wasPressed(KEY_F1) || (in.wasPressed(KEY_H) && !in.ctrl()) || (in.wasPressed(KEY_SLASH) && in.shift()); }

@@ -119,6 +119,16 @@ names until you give them one. The worlds were regenerated (generation 18):
 saves load with their stars where they were, and every world has its life and
 its animals anew.
 
+1.5.1 answers a player's notes. Keys now stand out in a colour of their own, in
+help and in the key hints along the bottom of every screen, and help is spread
+over nine pages, one for each place you play, with what each F key does. The
+star map draws a line from each star near the ship down or up to the plane
+through it. Settings has a Camera effect row that softens the buggy's and the
+drone's nose camera or turns it off. Under the microscope, cells drawn to light
+or food no longer jitter, and a long species sheet goes on pages that `Tab`
+turns. Nothing about the worlds changed: saves and guides from 1.5.0 load as
+they are.
+
 ## Playing
 
 Download the build for your machine from the
@@ -196,7 +206,7 @@ In space:
 | `E` at the library's shard decoder | A world's records, timeline and history (`Tab`; `Shift` with the arrows runs the cursor): read, hear and play what the ruins held, name a piece with `N` |
 | `E` at the library's case / deck | The instrument case (play what the ruins held) / the ship's player (play what the ship has heard and held) |
 | `E` at the hangar's drone bay | `Enter` sends three drones down for records and instruments. `S` seeds a world: `C` picks a culture from the flasks, the arrows a place on the map (`PgDn` down a drill hole, `PgUp` up into the clouds), `Enter` sends a drone down with it |
-| `E` at the laboratory's microscope | The cold store's vials and the cultures (`Enter` puts a vial, or a drop of a culture, on the stage; `Backspace` empties a vial); on the slide `1`-`6` (or `V`) the six ways of seeing, `+`/`-` zoom, `[`/`]` focus, the arrows and the mouse move the stage, `Enter` tracks a cell, `L` a spot of light, `M` the magnet, `H` the warm stage, `F` a drop of food, `Tab` the species' sheet, `N` names it, `K` keeps it in a folder, `P` a micrograph |
+| `E` at the laboratory's microscope | The cold store's vials and the cultures (`Enter` puts a vial, or a drop of a culture, on the stage; `Backspace` empties a vial); on the slide `1`-`6` (or `V`) the six ways of seeing, `+`/`-` zoom, `[`/`]` focus, the arrows and the mouse move the stage, `Enter` tracks a cell, `L` a spot of light, `M` the magnet, `H` the warm stage, `F` a drop of food, `Tab` the species' sheet (again for its next page), `N` names it, `K` keeps it in a folder, `P` a micrograph |
 | `E` at the laboratory's incubator | Twelve flasks: `Enter` puts in a species seen in a vial or a culture (on a culture, a second), `←`/`→` the medium's field (its cell, warmth, light, energy, salt) and `+`/`-` change it (`Shift` ten degrees), `W` as its world, `F` a fresh broth, `Backspace` empties it, `N` names a strain, `K` keeps a copy in a folder |
 | `E` at the laboratory's sequencer | `Enter` chooses a species seen in a vial or growing in a flask and reads its genome (about ten seconds, its letters in its life's own alphabet), then its place among its kin; `Backspace` takes it off, `Tab` the tree |
 | `E` at the tree of kin | Every species read and the ship's own by kinship, each origin of life its own clade: `←`/`→` the tree of each world and each folder, `↑`/`↓` a species (its nearest kin and when they parted), `Enter` its world's star the remote target; on a world's tree `Backspace` takes a strain off and `A` puts one back; `Tab` the sequencer |
@@ -240,7 +250,7 @@ On the surface:
 | `C` / `Z` | Crouch / stand tall (hold) |
 | `Ctrl` | Dive while swimming |
 | `B` | Unfold a buggy next to the capsule; `E` gets in and out; `W/S` drive, `A/D` steer, `Space` brake; `V` outside view |
-| `F` | Launch the drone from the capsule (`Space` lifts off, `W/S` thrust, `A/D` turn) |
+| `F` | Launch the drone from the capsule (`Space` lifts off, `W/S` thrust, `A/D` turn); Settings > Camera effect softens or turns off the nose camera's look |
 | `M` | Set a waypoint on the spot under the crosshair, or clear it |
 | `Q` / `E` | Board the capsule when standing next to it (return to orbit); `E` also takes a record or an instrument from a ruin |
 | `K` | Call the capsule to your position |

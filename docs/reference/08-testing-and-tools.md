@@ -2153,7 +2153,8 @@ terrain line opens with the cells binned, the bin's milliseconds and the cells e
 
 F-05 (2026-10-14; 328 checks) adds one: `feeds: the noise's rows from the jump` (the state at every row's start from the row's jump,
 a 32x32 bit matrix over GF(2), against the serial xorshift walk at the four widths for five seeds: 10,000 rows). The cabin, the
-screens and the feeds are proved by `screens` (above: 96 pictures, the same between runs, `pngdiff` against the previous binary's set
+screens and the feeds are proved by `screens` (above: 128 pictures since R-455 drew all nine help pages, the same between runs,
+`pngdiff` against the previous binary's set
 built with the same harness) and by F-01's both-ways check; the sun's cone test by `suncone`.
 
 F-06 (2026-10-14; 329 checks) adds one: `threads: the picture whatever the count` (six scenes at 4x, the forest, the shore, the modern

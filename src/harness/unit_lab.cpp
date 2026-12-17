@@ -651,5 +651,40 @@ void unitLab(const Check& check) {
                   g.guide.lentMicrobes.size(), ownRows, lentRows, back ? "whole" : "NOT WHOLE", sa.str() == sb.str() ? "byte for byte" : "CHANGED"));
         remove(g.guidePath.c_str()); remove(inbox.c_str()); remove(again.c_str());
     }
+    {   // B-509: a sheet longer than the frame goes on pages. Everything seen of a species (its forms, stages, growth, answers and warmths,
+        // sequenced) makes a sheet of more than 18 rows; drawn (the status cleared, its kinds' answers told), the panel's bottom edge (a row of
+        // its edge colour across it) lies inside the frame; Tab turns its pages and closes it after the last
+        TestGame g; Input in;
+        const bool ok = scopeOnVial(g, in, "shots/tests/unit_lab_guide.txt");
+        int rows = 0, pages = 0, bottom = -1, turned = 0;
+        bool closed = false;
+        if (ok) {
+            const int sp = 0;
+            MicrobeSheet& m = g.guide.microbes[g.testSpeciesKey(sp)];
+            m.seen = ~0u; m.forms = ~0u; m.stages = ~0u; m.doublingS = 62; m.answers = ~0u;
+            m.movingLo = 0; m.movingHi = 5; m.stillCold = -10; m.stillHot = 30; m.stressC = 35; m.stressAct = AN_LYSE;
+            for (const std::string& l : g.testSheetLines(sp)) rows += (int)wrapText(l, 26).size();
+            MicroscopeState& M = g.testScope();
+            M.sheet = true; M.sheetSpecies = sp; M.sheetPage = 0;
+            for (int k = 0; k < 3; k++) { g.frame(in, 1.0 / 30); in.newFrame(); }
+            M.said.clear(); g.testClearStatus();
+            g.frame(in, 1.0 / 30); in.newFrame();
+            pages = M.sheetPages;
+            const uint32_t* px = g.output();
+            const int S = FBW / UW;   // the frame's pixels a logical one
+            const uint32_t edge = px[(60 * S) * FBW + (UW - 8) * S];   // the panel's right edge, below its top whatever its height
+            for (int y = 61 * S; y < FBH && bottom < 0; y++) {
+                bool row = true;
+                for (int x = (UW - 171) * S; x <= (UW - 9) * S && row; x++) row = px[y * FBW + x] == edge;
+                if (row) bottom = y / S;
+            }
+            for (int k = 0; k < 10 && M.sheet; k++) { pressKey(g, in, KEY_TAB); turned += M.sheet; }
+            closed = !M.sheet;
+        }
+        check("lab: a long sheet goes on pages inside the frame, Tab turns them and closes it (B-509)",
+              ok && rows > 18 && pages >= 2 && bottom >= 0 && turned == pages - 1 && closed,
+              fmt("a sheet of %d rows on %d pages; its panel's bottom at row %d (%s); Tab turned %d pages, then %s", rows, pages, bottom,
+                  bottom >= 0 ? "in the frame" : "PAST THE FRAME", turned, closed ? "closed it" : "LEFT IT OPEN"));
+    }
     remove("shots/tests/unit_lab_guide.txt"); remove("shots/tests/unit_lab_guide2.txt"); remove("shots/tests/unit_lab_vials.txt");
 }

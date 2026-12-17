@@ -460,7 +460,7 @@ void Game::renderProbeProfile(int rec) {
     const std::string end = r.endCause == 3 ? std::string("RELAY CUT: ") + recordLine(r).substr(epocOf(r.launchT).size() + 2)
                                             : fmt("%.0f KM DOWN, %.1f ATM, %+.0f C - %s", r.endKm, atmOf(r.endBar), r.endK - 273.15, r.endCause == 1 ? "HULL GAVE WAY" : "OVERHEATED");
     drawText(canvas, 8, 23, end.c_str(), HUD_GREEN);
-    drawTextCentered(canvas, UW / 2, UH - 9, "LEFT/RIGHT PROBES  ANY OTHER KEY CLOSES", HUD_DIM);
+    drawKeysCentered(canvas, UW / 2, UH - 9, "LEFT/RIGHT PROBES  ANY OTHER KEY CLOSES", HUD_DIM);
     if (r.profile.size() < 2) { drawTextCentered(canvas, UW / 2, 100, "RELAY CUT OVER THE CLOUDS", HUD_DIM); return; }
     const int y0 = 46, y1 = 176, xL = 38, xT0 = 128, xT1 = 186, xW0 = 192, xW1 = 250, xQ0 = 256, xQ1 = 312;
     double pMax = PROBE_TOP_BAR * 100, tMin = 1e9, tMax = -1e9, wMax = 20;   // the scales: every probe of the giant's

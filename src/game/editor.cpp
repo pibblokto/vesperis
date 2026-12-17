@@ -846,7 +846,7 @@ void Game::renderEditor() {
     const bool put = selEdit != E.edits.end() && !selEdit->cut && selEdit->how != GX_HAND;   // Y-03: the gene chosen moved in or copied
     if (!E.on) {
         drawTextCentered(canvas, UW / 2, UH / 2 - 12, "EMPTY", HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH / 2, "ENTER: CHOOSE A SEQUENCED CULTURE", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH / 2, "ENTER: CHOOSE A SEQUENCED CULTURE", HUD_DIM);
     } else {
         const char* tab = "TAB: ANOTHER CULTURE";
         drawText(canvas, UW - 6 - textWidth(tab), 4, tab, HUD_DIM);
@@ -979,13 +979,13 @@ void Game::renderEditor() {
         }
     }
     if (E.letters) {
-        drawTextCentered(canvas, UW / 2, UH - 21, "<- -> LETTER  UP DOWN CHANGE", HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH - 12, put ? "BKSP AS IT CAME  ENTER MAP" : "BKSP PARENT'S LETTER  ENTER MAP", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 21, "<-/-> LETTER  UP/DOWN CHANGE", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 12, put ? "BKSP AS IT CAME  ENTER MAP" : "BKSP PARENT'S LETTER  ENTER MAP", HUD_DIM);
     } else if (E.writing) {
-        drawTextCentered(canvas, UW / 2, UH - 12, "N NAME GENE  WRITING GOES ON IF YOU LEAVE", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 12, "N NAME GENE  WRITING GOES ON IF YOU LEAVE", HUD_DIM);
     } else if (E.on) {
-        drawTextCentered(canvas, UW / 2, UH - 21, "ENTER LETTERS  S SWITCH  C CUT  D COPY  BKSP UNDO", HUD_DIM);
-        drawTextCentered(canvas, UW / 2, UH - 12, page == 0 ? "N NAME  K KIN  M MOVE IN  W WRITE  PGDN PAGE" : "N NAME  K KIN  M MOVE IN  W WRITE  PGUP PAGE", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 21, "ENTER LETTERS  S SWITCH  C CUT  D COPY  BKSP UNDO", HUD_DIM);
+        drawKeysCentered(canvas, UW / 2, UH - 12, page == 0 ? "N NAME  K KIN  M MOVE IN  W WRITE  PGDN PAGE" : "N NAME  K KIN  M MOVE IN  W WRITE  PGUP PAGE", HUD_DIM);
     }
     if (E.choosing) {   // the chooser over it: the cultures' folders, then the open one's rows
         const int rowsN = 14, x0 = 20, y0 = 30;

@@ -504,7 +504,7 @@ void Game::renderDroneBay() {
             const std::vector<std::string> lines = wrapText(v.takes() || bay.seedWhy.empty() ? "REPORT: " + seedVerdictWords(v) : bay.seedWhy, 33);
             for (size_t i = 0; i < lines.size() && i < 2; i++) drawText(canvas, mx, y0 + 18 + 9 * (int)i, lines[i].c_str(), v.takes() ? HUD_GREEN : HUD_RED);
         } else drawText(canvas, mx, y0 + 18, rep.c_str(), HUD_DIM);
-        if (!drawMapStatus()) drawTextCentered(canvas, UW / 2, UH - 10, "S SEEDS  ESC BACK", HUD_DIM);
+        if (!drawMapStatus()) drawKeysCentered(canvas, UW / 2, UH - 10, "S SEEDS  ESC BACK", HUD_DIM);
         return;
     }
     std::vector<const DroneFindRec*> finds; std::vector<int> whose;
@@ -515,7 +515,7 @@ void Game::renderDroneBay() {
     const int rows = 4, y0 = my + mh + 24;
     if (finds.empty()) {
         static const char* const help[] = {"EACH DRONE BRINGS 2 TO 8 FINDS", "THE SHIP LACKS, AFTER 2 MINUTES", "DOWN THERE", "S SEEDS A WORLD FROM A FLASK"};
-        for (int i = 0; i < rows; i++) drawText(canvas, mx, y0 + i * 9, help[i], HUD_DIM);
+        for (int i = 0; i < rows; i++) { if (i == 3) drawKeys(canvas, mx, y0 + i * 9, help[i], HUD_DIM); else drawText(canvas, mx, y0 + i * 9, help[i], HUD_DIM); }   // R-455: S
     } else {
         bay.listTop = std::max(0, std::min(bay.listTop, (int)finds.size() - rows));
         for (int r = 0; r < rows && bay.listTop + r < (int)order.size(); r++) {
@@ -535,5 +535,5 @@ void Game::renderDroneBay() {
         }
     }
     const bool can = droneBayReady() && world && people;
-    if (!drawMapStatus()) drawTextCentered(canvas, UW / 2, UH - 10, can ? "ENTER SENDS DRONES  S SEEDS  UP/DOWN FINDS  ESC BACK" : "S SEEDS  UP/DOWN FINDS  ESC BACK", HUD_DIM);
+    if (!drawMapStatus()) drawKeysCentered(canvas, UW / 2, UH - 10, can ? "ENTER SENDS DRONES  S SEEDS  UP/DOWN FINDS  ESC BACK" : "S SEEDS  UP/DOWN FINDS  ESC BACK", HUD_DIM);
 }

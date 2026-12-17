@@ -147,7 +147,7 @@ void Game::renderKeepPick(uint32_t colour) {
         const char* mark = !there ? "" : (keep.write ? "  (PARENT HERE)" : "  (KEPT THERE)");
         drawText(canvas, x0 + 14, y, fitText(name + mark, x1 - x0 - 22).c_str(), i == keep.sel ? HUD_WHITE : (i == n - 1 ? HUD_AMBER : HUD_GREEN));
     }
-    drawTextCentered(canvas, (x0 + x1) / 2, y0 + h - 12, keep.write ? "ENTER CHOOSE  N NEW FOLDER  ESC CANCEL" : "ENTER KEEP  N NEW FOLDER  ESC CANCEL", HUD_DIM);
+    drawKeysCentered(canvas, (x0 + x1) / 2, y0 + h - 12, keep.write ? "ENTER CHOOSE  N NEW FOLDER  ESC CANCEL" : "ENTER KEEP  N NEW FOLDER  ESC CANCEL", HUD_DIM);
 }
 
 // a kept culture's words: its species' (or its strain's) name, else what it looks like and an unnamed strain's number (B-442); a pair's two
